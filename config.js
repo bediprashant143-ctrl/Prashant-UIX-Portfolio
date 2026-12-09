@@ -31,28 +31,25 @@ const INFO = {
      Option 3 — Any direct image URL ending in .jpg/.png/.webp
    Leave it as "" to show a placeholder silhouette instead.
    ----------------------------------------- */
-const PROFILE_PHOTO = "assets/Monochrome Photocentric Handwritten Social Media Manager Bio Instagram Post - 1.png";
+const PROFILE_PHOTO = "assets/profile-photo.webp";
 
 /* ---------- INSTAGRAM / PHOTOGRAPHY IMAGES ----------
-   Paste your Instagram image URLs below — one per line.
+   Gallery photos are served from this repo, not from Instagram.
+   Instagram post links (instagram.com/p/...) are web pages, not
+   images, so they can't be shown here.
 
-   HOW TO GET IMAGE URLS FROM INSTAGRAM:
-     1. Open Instagram in a desktop browser (not the app)
-     2. Click on any of your posts
-     3. Right-click the photo → "Open image in new tab"
-     4. Copy the full URL from the address bar
-     5. Paste it below inside the quotes
+   HOW TO ADD A PHOTO:
+     1. Resize it to about 480 x 480 px and save it as .webp or .jpg
+        (tiles are 220 px squares, so anything bigger only slows the page)
+     2. Put it in assets/gallery/  (e.g. assets/gallery/01.webp)
+     3. Put its path in a slot below, e.g. "assets/gallery/01.webp"
 
-   You can also use any public image URL (Unsplash, Imgur, etc.)
-   If a URL is empty "" or broken, a gradient placeholder shows.
+   Empty "" slots show a gradient placeholder.
    ----------------------------------------- */
 const INSTAGRAM_IMAGES = [
-  // ADD YOUR INSTAGRAM PHOTO URLS BELOW:
-  // "https://example.com/photo1.jpg",
-  // "https://example.com/photo2.jpg",
-  "https://www.instagram.com/prick.clicks/p/DYB2vbjgc1F/",  // slot 1  ← replace "" with your URL
-  "https://www.instagram.com/prick.clicks/p/DYmcuuFAcEn/",  // slot 2
-  "https://www.instagram.com/prick.clicks/p/DYZUfApibM3/",  // slot 3
+  "",  // slot 1
+  "",  // slot 2
+  "",  // slot 3
   "",  // slot 4
   "",  // slot 5
   "",  // slot 6
@@ -73,7 +70,7 @@ const PROJECT_IMAGES = {
   healthcare:     "assets/healthcare_cover_image.webp",   // ScryAI AI Product UX
   bhi:        "assets/zumlo-cover-image.webp",   // Behavioural Healthcare App
   dating: "assets/dating_cover_image.webp",   // Healthcare Web/Mobile App
-  university: "assets/education-cover.jpg",
+  university: "assets/education-cover.webp",
   product:    "assets/product-cover-image.webp",   // Product Transition UI
   travel:     "assets/parking_cover_image.webp",   // Travel Guide Mobile App
   pharmacy:   "assets/medicine-reminder-cover-image.webp",   // Medicines Reminder + e-Pharmacy
