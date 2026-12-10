@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add images — Prashant Bedi portfolio</title>
+<link rel="icon" href="assets/images/profile/favicon.png">
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(assets/fonts/inter-latin-500-normal.woff2) format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-weight:400;font-display:swap;src:url(assets/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:600;font-display:swap;src:url(assets/fonts/plus-jakarta-sans-latin-600-normal.woff2) format('woff2');}
+:root{--bg:#0c0c0d;--surface:#131316;--raised:#19191e;--text:#f4f1ea;--text2:#a39e93;--muted:#6e6a61;--accent:#f06430;--accent-soft:rgba(240,100,48,.14);--line:rgba(244,241,234,.11);--line2:rgba(244,241,234,.24);--ok:#34d399;--sans:'Inter',system-ui,-apple-system,sans-serif;--disp:'Plus Jakarta Sans',var(--sans);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:7.5rem}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+header.top{padding:2.2rem 0 1.4rem;border-bottom:1px solid var(--line)}
+.tag{font:400 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 clamp(1.7rem,4.6vw,2.4rem)/1.15 var(--disp);letter-spacing:-.02em;margin:.5rem 0 .6rem}
+.lead{color:var(--text2);max-width:60ch}
+.back{display:inline-block;margin-top:1rem;font:400 .78rem var(--mono);letter-spacing:.08em;color:var(--text2);text-decoration:none;border:1px solid var(--line2);padding:.4rem .75rem;border-radius:4px}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin:1.6rem 0 .4rem;list-style:none}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem;font-size:.92rem;color:var(--text2)}
+.steps b{display:block;color:var(--text);font:600 .98rem var(--disp);margin:.15rem 0 .25rem}
+.steps .n{font:400 .7rem var(--mono);color:var(--accent);letter-spacing:.14em}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.notice{display:none;margin:1rem 0 0;padding:.8rem 1rem;border:1px solid var(--line2);border-radius:8px;background:var(--raised);font-size:.9rem;color:var(--text2)}
+.notice.show{display:block}
+.grp{margin-top:2rem}
+.grp>h2,details>summary{font:600 1.1rem var(--disp);letter-spacing:-.01em}
+.grp>p{color:var(--muted);font-size:.88rem;margin:.2rem 0 .9rem}
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-top:.8rem}
+details>summary{cursor:pointer;list-style:none;padding:1rem 1.1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font:400 1.1rem var(--mono);color:var(--accent);width:1rem}
+details[open]>summary::before{content:"–"}
+details>summary .cnt{margin-left:auto;font:400 .72rem var(--mono);color:var(--muted);letter-spacing:.08em}
+details>.slots{padding:0 1.1rem 1.1rem}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem}
+.slot{position:relative;background:var(--raised);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.slot.over{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.slot .pic{position:relative;aspect-ratio:var(--ar,16/10);background:repeating-linear-gradient(135deg,#17171b 0 10px,#131316 10px 20px);display:grid;place-items:center;cursor:pointer;border:0;width:100%;color:var(--text2);text-align:center;font:inherit}
+.slot .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .pic .plus{position:relative;font:400 .74rem var(--mono);letter-spacing:.08em;padding:.45rem .7rem;border:1px dashed var(--line2);border-radius:4px;background:rgba(12,12,13,.7)}
+.slot .pic:hover .plus,.slot .pic:focus-visible .plus{border-color:var(--accent);color:var(--accent)}
+.slot .pic:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.slot .meta{padding:.6rem .7rem .7rem;display:flex;flex-direction:column;gap:.3rem}
+.slot .nm{font-weight:500;font-size:.88rem}
+.slot .hint{color:var(--muted);font-size:.76rem}
+.badge{align-self:flex-start;font:400 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:.15rem .45rem;border-radius:3px;border:1px solid var(--line2);color:var(--muted)}
+.badge.live{color:var(--ok);border-color:rgba(52,211,153,.45)}
+.badge.new{color:var(--accent);border-color:rgba(240,100,48,.55);background:var(--accent-soft)}
+.slot .undo{position:absolute;top:.4rem;right:.4rem;font:400 .66rem var(--mono);border:1px solid var(--line2);background:rgba(12,12,13,.85);color:var(--text);padding:.22rem .45rem;border-radius:3px;cursor:pointer;display:none}
+.slot.has-new .undo{display:block}
+.slot.has-new .undo:hover{border-color:var(--accent);color:var(--accent)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(12,12,13,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line2);padding:.8rem 0 calc(.8rem + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.bar .count{font:400 .8rem var(--mono);letter-spacing:.06em;color:var(--text2);margin-right:auto}
+.bar .count b{color:var(--accent);font-weight:400}
+.btn{font:400 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);background:var(--surface);color:var(--text);padding:.7rem 1.05rem;border-radius:4px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#120a06}
+.btn.primary:hover:not(:disabled){background:#ff7842;color:#120a06}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:6rem;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:.8rem 1.1rem;max-width:min(560px,92vw);font-size:.9rem;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.done{display:none;margin-top:1.4rem;padding:1.1rem 1.2rem;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.07);border-radius:8px}
+.done.show{display:block}
+.done h3{font:600 1.05rem var(--disp);margin-bottom:.35rem}
+.done ol{margin:.5rem 0 0 1.2rem;color:var(--text2);font-size:.92rem}
+code{font:400 .84em var(--mono);background:var(--raised);padding:.08rem .35rem;border-radius:3px;border:1px solid var(--line)}
+input[type=file]{display:none}
+@media(max-width:520px){.slots{grid-template-columns:repeat(2,1fr)}.btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="tag">// Private helper · not linked from the website</span>
+  <h1>Add pictures to your portfolio</h1>
+  <p class="lead">Pick a picture for any spot below. They are resized and converted for you, and saved under the exact names the website needs. No code, no folder hunting.</p>
+  <a class="back" href="index.html">← Back to the website</a>
+  <ol class="steps">
+    <li><span class="n">STEP 1</span><b>Choose pictures</b>Click any box (or drop a file on it). You can fill as many as you like.</li>
+    <li><span class="n">STEP 2</span><b>Save</b>Press <em>Save into my site folder</em> (Chrome / Edge), or <em>Download as ZIP</em> on any browser.</li>
+    <li><span class="n">STEP 3</span><b>Publish</b>Put the saved files in your site / upload them to GitHub. The website shows them straight away.</li>
+  </ol>
+  <div class="notice" id="notice"></div>
+</div></header>
+
+<main class="wrap" id="app"><p class="lead" style="margin-top:2rem">Loading your picture spots…</p></main>
+
+<div class="wrap"><div class="done" id="done" role="status" aria-live="polite"></div></div>
+
+<div class="bar"><div class="wrap">
+  <span class="count" id="count">No new pictures yet</span>
+  <button class="btn" id="btnClear" disabled>Clear all</button>
+  <button class="btn" id="btnZip" disabled>Download as ZIP</button>
+  <button class="btn primary" id="btnSave" disabled>Save into my site folder</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="picker" accept="image/png,image/jpeg,image/webp,image/avif,image/gif">
+
+<script src="behance-feed.js"></script>
+<script src="case-studies.js"></script>
+<script src="assets/images/manifest.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var ROOT="assets/images/", EXTS=["webp","jpg","jpeg","png"];
+var existing=new Set(Array.isArray(window.IMAGE_MANIFEST)?window.IMAGE_MANIFEST:[]);
+
+/* ---------- which picture spots exist ---------- */
+function slugFromUrl(u){var m=String(u||"").match(/\/gallery\/\d+\/([^/?#]+)/);return m?decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""):""}
+function projects(){
+  var feed=(window.BEHANCE_FEED&&window.BEHANCE_FEED.projects)||[],det=window.CASE_DETAILS||{},out=[],seen={};
+  feed.forEach(function(p){var s=slugFromUrl(p.url)||("project-"+p.id),d=det[s]||{};seen[s]=1;if(d.hidden)return;out.push({slug:s,id:p.id||0,title:d.title||p.title||s,remote:p.cover||""})});
+  Object.keys(det).forEach(function(s){var d=det[s];if(seen[s]||!d||!d.title||d.hidden)return;out.push({slug:s,id:0,title:d.title})});
+  out.sort(function(a,b){return b.id-a.id});return out;
+}
+var GROUPS=[];
+GROUPS.push({title:"Your photos",note:"Small pictures used around the site.",open:true,slots:[
+  {slot:"profile/avatar",name:"Top-bar photo",hint:"Square · small round picture in the menu",ar:"1/1",max:600},
+  {slot:"profile/portrait",name:"About page portrait",hint:"Tall (4:5) · shown on the About page",ar:"4/5",max:1400},
+  {slot:"profile/instagram-avatar",name:"Instagram profile picture",hint:"Square · beside “Design snapshots”",ar:"1/1",max:600}]});
+GROUPS.push({title:"Design snapshots (Instagram section)",note:"Up to four square photos. Only the ones you add are shown.",open:true,slots:[1,2,3,4].map(function(n){return{slot:"photography/snap-"+n,name:"Snapshot "+n,hint:"Square",ar:"1/1",max:1200}})});
+GROUPS.push({title:"Book Locator",note:"The picture of the app screens.",open:false,slots:[{slot:"book-locator/cover",name:"App screens",hint:"Wide (16:10)",ar:"16/10",max:1800}]});
+projects().forEach(function(p,i){
+  var b="case-studies/"+p.slug+"/";
+  var slots=[
+    {slot:b+"cover",name:"Cover picture",hint:"Wide (16:10) · the project card on Home & Work, and the top of the project page",ar:"16/10",max:1600,remote:p.remote},
+    {slot:b+"hero",name:"Top picture (optional)",hint:"Wide · big picture at the top of the project page; if empty the cover is used",ar:"16/10",max:1800},
+    {slot:b+"image-1",name:"Bottom image 1",hint:"Wide · first of the two pictures at the bottom of the project page",ar:"16/10",max:1800},
+    {slot:b+"image-2",name:"Bottom image 2",hint:"Wide · second of the two pictures at the bottom of the project page",ar:"16/10",max:1800}];
+  for(var n=1;n<=6;n++)slots.push({slot:b+"gallery-"+n,name:"Screen "+n,hint:"Interface details · "+(n>1?"fill in order":"first screen"),ar:"16/10",max:1800});
+  GROUPS.push({title:p.title,note:"",open:i===0,project:true,slots:slots});
+});
+
+/* ---------- state ---------- */
+var NEW={};            // slot -> {blob, url, ext:"webp"|"jpg", name}
+var cur=null;          // slot being picked
+var picker=$("#picker");
+
+function existingUrl(slot){for(var i=0;i<EXTS.length;i++){var r=slot+"."+EXTS[i];if(existing.has(r))return ROOT+r}return null}
+function render(){
+  var h="";
+  GROUPS.forEach(function(g,gi){
+    var inner='<div class="slots">'+g.slots.map(function(s){return slotHtml(s)}).join("")+"</div>";
+    if(g.project){h+='<details'+(g.open?" open":"")+'><summary>'+esc(g.title)+'<span class="cnt" data-cnt="'+gi+'"></span></summary>'+inner+'</details>'}
+    else h+='<section class="grp"><h2>'+esc(g.title)+"</h2><p>"+esc(g.note)+"</p>"+inner+"</section>";
+  });
+  $("#app").innerHTML=h;
+  refreshAll();
+}
+function slotHtml(s){
+  return '<div class="slot" data-slot="'+esc(s.slot)+'" style="--ar:'+s.ar+'"><button type="button" class="pic" aria-label="Choose a picture for '+esc(s.name)+'"><span class="plus">+ Choose picture</span></button><button type="button" class="undo">Undo</button><div class="meta"><span class="nm">'+esc(s.name)+'</span><span class="hint">'+esc(s.hint)+'</span><span class="badge"></span></div></div>';
+}
+function findSlot(slot){for(var i=0;i<GROUPS.length;i++)for(var j=0;j<GROUPS[i].slots.length;j++)if(GROUPS[i].slots[j].slot===slot)return GROUPS[i].slots[j]}
+function refreshSlot(el){
+  var slot=el.dataset.slot,n=NEW[slot],ex=existingUrl(slot),pic=el.querySelector(".pic"),badge=el.querySelector(".badge"),img=pic.querySelector("img");
+  var def=findSlot(slot),rem=(!n&&!ex&&def&&def.remote)||"",src=n?n.url:(ex||rem);
+  if(src){if(!img){img=document.createElement("img");img.alt="";pic.insertBefore(img,pic.firstChild)}if(img.getAttribute("src")!==src)img.src=src;pic.querySelector(".plus").textContent="Change picture"}
+  else{if(img)img.remove();pic.querySelector(".plus").textContent="+ Choose picture"}
+  el.classList.toggle("has-new",!!n);
+  badge.className="badge"+(n?" new":(ex||rem)?" live":"");badge.textContent=n?"Ready to save":ex?"On the site":rem?"Behance cover (change me)":"Empty";
+}
+function refreshAll(){
+  document.querySelectorAll(".slot").forEach(refreshSlot);
+  GROUPS.forEach(function(g,gi){var c=document.querySelector('[data-cnt="'+gi+'"]');if(!c)return;var have=0,nw=0;g.slots.forEach(function(s){if(NEW[s.slot])nw++;else if(existingUrl(s.slot))have++});c.textContent=(have+nw)+" picture"+((have+nw)===1?"":"s")+(nw?" · "+nw+" new":"")});
+  var k=Object.keys(NEW).length;
+  $("#count").innerHTML=k?"<b>"+k+"</b> new picture"+(k===1?"":"s")+" ready to save":"No new pictures yet";
+  ["btnZip","btnSave","btnClear"].forEach(function(id){$("#"+id).disabled=!k});
+}
+
+/* ---------- choosing + converting ---------- */
+document.addEventListener("click",function(e){
+  var pic=e.target.closest(".pic"),un=e.target.closest(".undo");
+  if(un){var s=un.closest(".slot").dataset.slot;if(NEW[s]){URL.revokeObjectURL(NEW[s].url);delete NEW[s];refreshAll()}return}
+  if(pic){cur=pic.closest(".slot").dataset.slot;picker.value="";picker.click()}
+});
+picker.addEventListener("change",function(){if(picker.files&&picker.files[0])take(cur,picker.files[0])});
+["dragenter","dragover"].forEach(function(t){document.addEventListener(t,function(e){var s=e.target.closest&&e.target.closest(".slot");if(s){e.preventDefault();s.classList.add("over")}})});
+["dragleave","drop"].forEach(function(t){document.addEventListener(t,function(e){var s=e.target.closest&&e.target.closest(".slot");if(s)s.classList.remove("over");if(t==="drop"&&s){e.preventDefault();var f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)take(s.dataset.slot,f)}else if(t==="drop")e.preventDefault()})});
+
+function loadImage(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){URL.revokeObjectURL(u);res(i)};i.onerror=function(){URL.revokeObjectURL(u);rej(new Error("unreadable"))};i.src=u})}
+function toBlob(cv,type,q){return new Promise(function(res){cv.toBlob(res,type,q)})}
+async function take(slot,file){
+  if(!/^image\//.test(file.type)&&!/\.(png|jpe?g|webp|avif|gif)$/i.test(file.name)){toast("That file is not a picture. Please choose a JPG, PNG or WebP.");return}
+  var def=findSlot(slot);
+  try{
+    var im=await loadImage(file),w=im.naturalWidth,h=im.naturalHeight,sc=Math.min(1,def.max/Math.max(w,h)),cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+    var ctx=cv.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(im,0,0,cv.width,cv.height);
+    var b=await toBlob(cv,"image/webp",.86),ext="webp";
+    if(!b||b.type!=="image/webp"){b=await toBlob(cv,"image/jpeg",.88);ext="jpg"}   // very old browsers
+    if(NEW[slot])URL.revokeObjectURL(NEW[slot].url);
+    NEW[slot]={blob:b,ext:ext,url:URL.createObjectURL(b),name:file.name};
+    refreshAll();
+    toast("Added “"+def.name+"” · "+cv.width+"×"+cv.height+" · "+Math.round(b.size/1024)+" KB. Press Save when you are done.");
+  }catch(err){toast("Sorry, that picture could not be read. Try saving it as JPG or PNG first.")}
+}
+$("#btnClear").onclick=function(){Object.keys(NEW).forEach(function(s){URL.revokeObjectURL(NEW[s].url)});NEW={};$("#done").classList.remove("show");refreshAll()};
+
+/* ---------- build the file list (new pictures + refreshed manifest.js) ---------- */
+function plan(){
+  var files=[],list=new Set(existing),stale=[];
+  Object.keys(NEW).forEach(function(slot){
+    var n=NEW[slot];
+    EXTS.forEach(function(x){var r=slot+"."+x;if(x!==n.ext&&list.has(r)){list.delete(r);stale.push(ROOT+r)}});
+    list.add(slot+"."+n.ext);
+    files.push({path:ROOT+slot+"."+n.ext,blob:n.blob});
+  });
+  var arr=Array.from(list).sort();
+  var js="/* AUTO-GENERATED by tools/scan-images.mjs — lists every picture under assets/images. Do not edit. */\nwindow.IMAGE_MANIFEST = "+JSON.stringify(arr,null,2)+";\n";
+  files.push({path:ROOT+"manifest.js",blob:new Blob([js],{type:"text/javascript"})});
+  return {files:files,stale:stale,list:arr};
+}
+
+/* ---------- Save straight into the site folder (Chrome / Edge) ---------- */
+async function writeTo(root,files,stale){
+  for(var i=0;i<files.length;i++){
+    var parts=files[i].path.split("/"),dir=root;
+    for(var k=0;k<parts.length-1;k++)dir=await dir.getDirectoryHandle(parts[k],{create:true});
+    var fh=await dir.getFileHandle(parts[parts.length-1],{create:true}),w=await fh.createWritable();
+    await w.write(files[i].blob);await w.close();
+  }
+  for(var j=0;j<stale.length;j++){   // old copy with another extension, e.g. cover.jpg when cover.webp is new
+    try{var p=stale[j].split("/"),d=root;for(var q=0;q<p.length-1;q++)d=await d.getDirectoryHandle(p[q]);await d.removeEntry(p[p.length-1])}catch(e){}
+  }
+}
+async function saveToFolder(handle){
+  var pl=plan();
+  await writeTo(handle,pl.files,pl.stale);
+  return pl;
+}
+$("#btnSave").onclick=async function(){
+  if(!window.showDirectoryPicker){toast("This browser can’t save into a folder. Use “Download as ZIP” instead (or open this page in Chrome or Edge).");return}
+  var handle;
+  try{handle=await window.showDirectoryPicker({mode:"readwrite"})}catch(e){return}
+  try{await handle.getFileHandle("index.html")}catch(e){toast("That doesn’t look like the portfolio folder. Choose the folder that contains index.html.");return}
+  try{
+    var pl=await saveToFolder(handle),n=Object.keys(NEW).length;
+    finish("Saved "+n+" picture"+(n===1?"":"s")+" into your site folder",
+      ["Open the website — it now shows the new picture"+(n===1?"":"s")+" (refresh once; use <code>index.html?probe</code> if it still looks old).",
+       "To put it online: upload / push the folder to GitHub as you normally do. Only the <code>assets</code> folder changed."],pl);
+  }catch(err){toast("Could not write to that folder: "+err.message)}
+};
+
+/* ---------- Download everything as one ZIP (any browser) ---------- */
+var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){
+  var enc=new TextEncoder(),chunks=[],central=[],off=0,d=new Date();
+  var dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(var i=0;i<files.length;i++){
+    var name=enc.encode(files[i].path),data=new Uint8Array(await files[i].blob.arrayBuffer()),crc=crc32(data);
+    var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    chunks.push(lh.buffer,name,data);
+    var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,off,true);
+    central.push(ch.buffer,name);off+=30+name.length+data.length;
+  }
+  var csize=0;central.forEach(function(c){csize+=c.byteLength});
+  var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,csize,true);end.setUint32(16,off,true);
+  return new Blob(chunks.concat(central,[end.buffer]),{type:"application/zip"});
+}
+$("#btnZip").onclick=async function(){
+  try{
+    var pl=plan(),zip=await makeZip(pl.files),a=document.createElement("a");
+    a.href=URL.createObjectURL(zip);a.download="portfolio-new-images.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    var n=Object.keys(NEW).length;
+    finish("Your ZIP is downloading ("+n+" picture"+(n===1?"":"s")+")",
+      ["Unzip it. You will see an <code>assets</code> folder.",
+       "Copy that <code>assets</code> folder into your website folder and choose <b>Replace / Merge</b> when asked.",
+       "On GitHub instead: open your repository → <b>Add file → Upload files</b> → drag the unzipped <code>assets</code> folder in → <b>Commit</b>.",
+       "Wait about a minute — the website now shows the new pictures."],pl);
+  }catch(err){toast("Could not create the ZIP: "+err.message)}
+};
+
+function finish(title,steps,pl){
+  var d=$("#done");d.innerHTML="<h3>✓ "+esc(title)+"</h3><ol>"+steps.map(function(s){return"<li>"+s+"</li>"}).join("")+"</ol>";d.classList.add("show");
+  d.scrollIntoView({behavior:"smooth",block:"center"});
+  // what is now on the site (so the badges stay truthful)
+  existing=new Set(pl.list);Object.keys(NEW).forEach(function(s){URL.revokeObjectURL(NEW[s].url)});NEW={};refreshAll();
+}
+var tt;function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},4800)}
+
+if(location.protocol==="file:"&&!window.showDirectoryPicker){var n=$("#notice");n.textContent="Tip: for one-click saving into your folder, open this page in Chrome or Edge. In other browsers use “Download as ZIP”.";n.classList.add("show")}
+else if(!window.showDirectoryPicker){var n2=$("#notice");n2.textContent="This browser can’t save straight into a folder, so use “Download as ZIP”. (Chrome or Edge can save directly.)";n2.classList.add("show")}
+render();
+window.__addImages={take:take,plan:plan,makeZip:makeZip,saveToFolder:saveToFolder,state:function(){return NEW}};   // used for automated tests
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# 1) Every 6 hours (and on demand) checks your Behance profile and adds new
+#    projects to behance-feed.js — they appear on the site by themselves.
+# 2) Whenever you push pictures into assets/images/, rebuilds
+#    assets/images/manifest.js so the site knows they exist.
+# Run it by hand: GitHub → Actions → "Sync Behance & images" → Run workflow.
+name: Sync Behance & images
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/images/**"
+      - "!assets/images/manifest.js"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: behance-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sync from Behance
+        # on a picture push Behance is not needed, so a failure there is not fatal
+        continue-on-error: ${{ github.event_name == 'push' }}
+        run: node tools/sync-behance.mjs --download-covers
+      - name: Rebuild the image list
+        run: node tools/scan-images.mjs
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "portfolio-sync[bot]"
+            git config user.email "actions@users.noreply.github.com"
+            git add behance-feed.js assets/images
+            git commit -m "Sync Behance feed and image list"
+            git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          else
+            echo "No changes."
+          fi

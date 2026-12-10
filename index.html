@@ -1,439 +1,660 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--text-scale: 0.92;">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prashant Bedi — UIX Designer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prashant Bedi — Senior Product &amp; UI/UX Designer</title>
+  <meta name="description" content="Portfolio of Prashant Bedi — Senior Product & UI/UX designer in Chandigarh, India. Healthcare, AI and mobile product design. Case studies update automatically from Behance.">
+  <meta name="theme-color" content="#0c0c0d">
+  <meta property="og:title" content="Prashant Bedi — Senior Product & UI/UX Designer">
+  <meta property="og:description" content="Healthcare, AI and mobile product design. 8 designers led · 50+ products shipped.">
+  <meta property="og:image" content="assets/images/profile/social.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/images/profile/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/profile/favicon.png">
+  <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="on-overview">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-<div id="page-overlay"></div>
-
-<!-- ======================= NAV ======================= -->
-<nav>
-  <div class="nav-logo" onclick="nav('home')">
-    <span class="nav-logo-dot"></span>Prashant Bedi
+  <!-- Ambient ASCII + cursor glow (home page only) -->
+  <div class="homepage-ambient-bg" id="homepageAmbientBg" aria-hidden="true">
+    <div class="homepage-ambient-glow"></div>
+    <pre id="homepageBgAsciiPre"></pre>
   </div>
-  <ul class="nav-links">
-    <li><a href="#" onclick="nav('home');return false" data-page="home">Home</a></li>
-    <li><a href="#" onclick="nav('projects');return false" data-page="projects">Work</a></li>
-    <li><a href="#" onclick="nav('about');return false" data-page="about">About</a></li>
-  </ul>
-  <a href="mailto:bediprashant143@gmail.com" class="nav-cta">Let's talk →</a>
-  <!-- Hamburger button for mobile -->
-  <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
+  <div class="scroll-line" id="scrollLine"></div>
+  <div class="large-pointer-ring" id="largePointerRing" aria-hidden="true"></div>
 
-<!-- Mobile full-screen menu -->
-<div class="mobile-menu" id="mobile-menu">
-  <a href="#" onclick="nav('home');return false" data-page="home">Home</a>
-  <a href="#" onclick="nav('projects');return false" data-page="projects">Work</a>
-  <a href="#" onclick="nav('about');return false" data-page="about">About</a>
-  <a href="mailto:bediprashant143@gmail.com" class="mm-cta">Let's talk →</a>
-</div>
+  <input type="file" id="localImageFileInput" accept="image/*" style="display:none;">
 
-<!-- ======================= HOME ======================= -->
-<div id="page-home" class="page active">
+  <!-- ADMIN BAR (private; unlocked with Ctrl+Shift+A, ?admin=<code> or triple-click on the logo) -->
+  <div class="admin-bar" id="adminToolbar" role="region" aria-label="Image manager">
+    <span class="mono-tag accent">// ADMIN MODE</span>
+    <button type="button" class="btn btn-primary" style="padding:0.42rem 0.8rem;" data-act="slots">[ IMAGE PATHS ]</button>
+    <button type="button" class="btn" style="padding:0.42rem 0.75rem;" data-act="download-all">[ DOWNLOAD PICKED ↓ ]</button>
+    <button type="button" class="btn" style="padding:0.42rem 0.75rem;" data-act="lock">[ LOCK ]</button>
+  </div>
 
-  <section class="hero">
-    <canvas id="bg"></canvas>
-    <div class="hero-badge"><span class="hero-badge-dot"></span> Open to Freelance &amp; Full-time</div>
-    <div class="hero-tw">
-      <h1>
-        <span class="hl">UIX Designer</span>
-        <span class="hl"><em>crafting</em> human-first</span>
-        <span class="hl">digital <em>experiences</em></span>
-      </h1>
-    </div>
-    <div class="hero-sub">
-      <p class="hero-desc">With over 50 web &amp; mobile products shipped, I bridge user needs with business goals — from healthcare to AI-powered applications.</p>
-      <div class="hero-actions">
-        <a href="#" onclick="nav('projects');return false" class="btn-primary">View my work</a>
-        <a href="#" onclick="nav('about');return false" class="btn-outline">About me</a>
+  <div class="modal-backdrop" id="adminUnlockModal">
+    <div class="modal-box" style="max-width:400px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <span class="mono-tag accent">// ADMIN</span>
+        <button type="button" class="a11y-btn" data-act="close-modals" aria-label="Close">✕</button>
       </div>
-    </div>
-    <div class="scroll-hint">Scroll <div class="sl"></div></div>
-  </section>
-
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-inner">
-      <span>Figma</span><span class="dot">·</span><span>Adobe XD</span><span class="dot">·</span><span>Healthcare UX</span><span class="dot">·</span><span>Design Systems</span><span class="dot">·</span><span>Protopie</span><span class="dot">·</span><span>User Research</span><span class="dot">·</span><span>AI-Powered Design</span><span class="dot">·</span><span>Mobile UI</span><span class="dot">·</span>
-      <span>Figma</span><span class="dot">·</span><span>Adobe XD</span><span class="dot">·</span><span>Healthcare UX</span><span class="dot">·</span><span>Design Systems</span><span class="dot">·</span><span>Protopie</span><span class="dot">·</span><span>User Research</span><span class="dot">·</span><span>AI-Powered Design</span><span class="dot">·</span><span>Mobile UI</span><span class="dot">·</span>
+      <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:1.1rem;">
+        Enter the admin code to show the “choose image” buttons. Pictures you choose are previewed in your browser and downloaded with the exact file name the site expects.
+      </p>
+      <form id="adminForm">
+        <div class="form-field">
+          <label for="adminPassInput">// ADMIN CODE</label>
+          <input id="adminPassInput" type="password" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">[ UNLOCK → ]</button>
+      </form>
     </div>
   </div>
 
-  <section class="stats">
-    <div class="stat reveal" data-target="7"><div class="stat-num"><span class="count">0</span>+</div><div class="stat-label">Years of experience</div><div class="stat-bar"></div></div>
-    <div class="stat reveal reveal-d1" data-target="50"><div class="stat-num"><span class="count">0</span>+</div><div class="stat-label">Products shipped</div><div class="stat-bar"></div></div>
-    <div class="stat reveal reveal-d2" data-target="6"><div class="stat-num"><span class="count">0</span></div><div class="stat-label">Designers led</div><div class="stat-bar"></div></div>
-    <div class="stat reveal reveal-d3" data-target="112"><div class="stat-num"><span class="count">0</span></div><div class="stat-label">Behance appreciations</div><div class="stat-bar"></div></div>
-  </section>
-
-  <section class="home-work" id="work">
-    <div class="section-label reveal">Selected Work</div>
-    <div class="work-filter reveal">
-      <button class="filter-btn active" data-f="all">All</button>
-      <button class="filter-btn" data-f="health">Healthcare</button>
-      <button class="filter-btn" data-f="ai">AI / Data</button>
-      <button class="filter-btn" data-f="edu">Education</button>
-      <button class="filter-btn" data-f="mobile">Mobile</button>
-    </div>
-    <div class="work-grid-home reveal">
-      <div class="work-row">
-        <div class="wc" data-cat="ai" onclick="nav('detail','scryai')">
-          <div class="wi"><div class="wi-inner pAI"><div class="mock" style="width:80%;max-width:340px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:65%"></div><div class="mb a" style="width:42%"></div><div class="mch"><div class="mbv" style="height:45%"></div><div class="mbv a" style="height:80%"></div><div class="mbv" style="height:55%"></div><div class="mbv a" style="height:90%"></div><div class="mbv" style="height:65%"></div></div></div></div><div class="wovr"><div class="wovr-pill">View Case Study</div></div></div>
-          <div class="winfo"><div class="wtags"><span class="tag">AI</span><span class="tag">ScryAI</span><span class="tag">Design System</span></div><div class="wtitle">ScryAI — AI Product Design</div><div class="wdesc">Designing adaptive AI-powered UX for client-facing applications, collaborating with data scientists.</div><div class="wmeta"><span class="wimpact">2025 · Senior UIX Designer</span><span class="wlink">View <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M4 2h6v6"/></svg></span></div></div>
-        </div>
-        <div class="wc" data-cat="health" onclick="nav('detail','bhi')">
-          <div class="wi"><div class="wi-inner pHC"><div class="mock" style="width:80%;max-width:340px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:55%"></div><div class="mb a" style="width:38%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="wovr"><div class="wovr-pill">View Case Study</div></div></div>
-          <div class="winfo"><div class="wtags"><span class="tag">Healthcare</span><span class="tag">Mobile</span><span class="tag">Web</span></div><div class="wtitle">Behavioural Healthcare App</div><div class="wdesc">Intelligence-based behavioural health platform — 33 appreciations, 1,313 views on Behance.</div><div class="wmeta"><span class="wimpact">↑ 33 appreciations on Behance</span><span class="wlink">View <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M4 2h6v6"/></svg></span></div></div>
-        </div>
+  <div class="modal-backdrop" id="slotsModal">
+    <div class="modal-box slots-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+        <span class="mono-tag accent">// IMAGE PATHS · EVERY PICTURE ON THE SITE</span>
+        <button type="button" class="a11y-btn" data-act="close-modals" aria-label="Close">✕</button>
       </div>
-      <div class="work-row" style="grid-template-columns:1fr">
-        <div class="wc large" data-cat="health" onclick="nav('detail','healthcare')">
-          <div class="wi"><div class="wi-inner pHC" style="gap:20px"><div class="mock" style="width:36%"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:60%"></div><div class="mr"><div class="mbox"></div><div class="mbox a"></div><div class="mbox"></div></div></div><div class="mock" style="width:36%"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb a" style="width:45%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div></div></div></div><div class="wovr"><div class="wovr-pill">View Case Study</div></div></div>
-          <div class="winfo"><div class="wtags"><span class="tag">Healthcare</span><span class="tag">Web + Mobile</span><span class="tag">e-pharmacy</span></div><div class="wtitle">Healthcare Web/Mobile Application</div><div class="wdesc">Comprehensive healthcare platform with appointment booking, RPM, and e-pharmacy.</div><div class="wmeta"><span class="wimpact">44 appreciations · 58 Behance views</span><span class="wlink">View <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M4 2h6v6"/></svg></span></div></div>
-        </div>
-      </div>
-      <div class="work-row">
-        <div class="wc" data-cat="edu" onclick="nav('detail','university')">
-          <div class="wi"><div class="wi-inner pUni"><div class="mock" style="width:80%;max-width:320px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:65%"></div><div class="mb a" style="width:40%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="wovr"><div class="wovr-pill">View Case Study</div></div></div>
-          <div class="winfo"><div class="wtags"><span class="tag">Education</span><span class="tag">Web Platform</span></div><div class="wtitle">Universities Management Platform</div><div class="wdesc">Web-based university management system — 36 Behance views.</div><div class="wmeta"><span class="wimpact">3 appreciations · 36 views</span><span class="wlink">View <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M4 2h6v6"/></svg></span></div></div>
-        </div>
-        <div class="wc" data-cat="mobile" onclick="nav('detail','travel')">
-          <div class="wi"><div class="wi-inner pTrv"><div class="mock" style="width:55%;max-width:160px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:50%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div></div><div class="mb" style="width:70%;margin-top:8px"></div></div></div><div class="wovr"><div class="wovr-pill">View Case Study</div></div></div>
-          <div class="winfo"><div class="wtags"><span class="tag">Travel</span><span class="tag">Mobile App</span></div><div class="wtitle">Travel Guide Mobile App</div><div class="wdesc">Intuitive travel guide app with immersive UI — 41 Behance views.</div><div class="wmeta"><span class="wimpact">2 appreciations · 41 views</span><span class="wlink">View <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10L10 2M4 2h6v6"/></svg></span></div></div>
-        </div>
-      </div>
+      <p style="color:var(--text-secondary); font-size:0.86rem; margin-bottom:0.6rem;">
+        Put a file at the path shown (.webp, .jpg or .png) and it appears automatically. “Behance” means the cover is coming from Behance until you add your own. Or press <b>Choose</b> to preview a picture here and download it with the right name.
+      </p>
+      <div id="slotsList"></div>
     </div>
-    <div style="text-align:center;margin-top:3rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-      <a href="#" onclick="nav('projects');return false" class="btn-outline">View all projects →</a>
-      <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener" class="btn-primary">View on Behance ↗</a>
-    </div>
-  </section>
+  </div>
 
-  <section class="services">
-    <div class="section-label reveal">What I Do</div>
-    <div class="srv-grid">
-      <div class="srv reveal"><div class="srv-num">01</div><div class="srv-icon">🏥</div><div class="srv-title">Healthcare UX</div><div class="srv-desc">Designing intuitive web and mobile applications for healthcare — patient portals, RPM, e-pharmacy and AI health tools.</div><div class="srv-tools"><span class="ttag">Figma</span><span class="ttag">Protopie</span><span class="ttag">Research</span></div></div>
-      <div class="srv reveal reveal-d1"><div class="srv-num">02</div><div class="srv-icon">🤖</div><div class="srv-title">AI-Powered UX</div><div class="srv-desc">Creating adaptive, personalized, data-driven UX for AI applications — bridging data science with human-centred design.</div><div class="srv-tools"><span class="ttag">AI Design</span><span class="ttag">Usability Testing</span></div></div>
-      <div class="srv reveal reveal-d2"><div class="srv-num">03</div><div class="srv-icon">⊞</div><div class="srv-title">Design Systems</div><div class="srv-desc">Building and maintaining design systems that ensure consistency, scalability, and accessibility across multiple product modules.</div><div class="srv-tools"><span class="ttag">Components</span><span class="ttag">Tokens</span><span class="ttag">Docs</span></div></div>
-      <div class="srv reveal"><div class="srv-num">04</div><div class="srv-icon">📱</div><div class="srv-title">Mobile UI Design</div><div class="srv-desc">Pixel-perfect mobile interfaces with smooth interactions — iOS &amp; Android apps with attention to platform conventions.</div><div class="srv-tools"><span class="ttag">Marvel</span><span class="ttag">Protopie</span><span class="ttag">Figma</span></div></div>
-      <div class="srv reveal reveal-d1"><div class="srv-num">05</div><div class="srv-icon">🎨</div><div class="srv-title">Graphic Design</div><div class="srv-desc">Brand identity, logos, brochures, infographics and marketing collateral — with consistent visual language.</div><div class="srv-tools"><span class="ttag">Adobe XD</span><span class="ttag">Illustrator</span><span class="ttag">Photoshop</span></div></div>
-      <div class="srv reveal reveal-d2"><div class="srv-num">06</div><div class="srv-icon">🔍</div><div class="srv-title">UX Research</div><div class="srv-desc">Ideating and executing UX research to translate real user needs into effective, evidence-based design solutions.</div><div class="srv-tools"><span class="ttag">Interviews</span><span class="ttag">Testing</span><span class="ttag">Synthesis</span></div></div>
-    </div>
-  </section>
-
-  <section class="process">
-    <div class="section-label reveal">How I Work</div>
-    <div class="proc-tl reveal">
-      <div class="step active"><div class="step-c">01</div><div class="step-title">Discover</div><div class="step-body">Stakeholder interviews, domain research, and existing analytics review to build shared clarity on the problem.</div></div>
-      <div class="step"><div class="step-c">02</div><div class="step-title">Define</div><div class="step-body">User personas, journey maps, and success metrics aligned with business goals before any screens are drawn.</div></div>
-      <div class="step"><div class="step-c">03</div><div class="step-title">Design</div><div class="step-body">Wireframes → high-fidelity UI → interactive Protopie/Figma prototypes for validation and testing.</div></div>
-      <div class="step"><div class="step-c">04</div><div class="step-title">Deliver</div><div class="step-body">Annotated Figma handoff, developer specs, and ongoing design support through implementation.</div></div>
-    </div>
-  </section>
-
-  <section class="testi">
-    <div class="section-label reveal">Kind Words</div>
-    <div class="tw reveal">
-      <div class="tt">
-        <div class="tc"><div class="ts">★★★★★</div><p class="ttext">"Prashant has a rare ability to simplify complex healthcare workflows into interfaces that feel effortless. His user-centred approach made a real difference in adoption rates."</p><div class="tfoot"><div class="tauthor"><div class="tavatar">DI</div><div><div class="tname">Team Lead, Ditstek</div><div class="trole">Ditstek Innovations Pvt. Ltd, Mohali</div></div></div><div class="tctrl"><button class="tbtn" id="tPrev">←</button><button class="tbtn" id="tNext">→</button></div></div></div>
-        <div class="tc"><div class="ts">★★★★★</div><p class="ttext">"The design systems Prashant established at Ditstek brought consistency across all our products and drastically reduced rework — a game changer for our engineering team."</p><div class="tfoot"><div class="tauthor"><div class="tavatar">SA</div><div><div class="tname">Collaborator, ScryAI</div><div class="trole">ScryAI, Gurugram</div></div></div><div class="tctrl"><button class="tbtn" onclick="slide(-1)">←</button><button class="tbtn" onclick="slide(1)">→</button></div></div></div>
-        <div class="tc"><div class="ts">★★★★★</div><p class="ttext">"Prashant's attention to visual detail and his empathy for users shows in every screen. His Behance projects consistently demonstrate a polished, human-first approach."</p><div class="tfoot"><div class="tauthor"><div class="tavatar">PM</div><div><div class="tname">Studio Owner</div><div class="trole">Parmax Web Studio, Mohali</div></div></div><div class="tctrl"><button class="tbtn" onclick="slide(-1)">←</button><button class="tbtn" onclick="slide(1)">→</button></div></div></div>
-      </div>
-      <div class="tdots"><div class="tdot active" onclick="go(0)"></div><div class="tdot" onclick="go(1)"></div><div class="tdot" onclick="go(2)"></div></div>
-    </div>
-  </section>
-
-  <section class="faq">
-    <div class="section-label reveal">Common Questions</div>
-    <div class="flist reveal">
-      <div class="fi"><div class="fq" onclick="faq(this)">What domains do you specialise in? <span class="ficon">+</span></div><div class="fa"><div class="fa-in">My deepest expertise is in healthcare UX — patient portals, RPM, e-pharmacy, and AI health tools. I also have strong experience in B2B SaaS dashboards, education platforms, and consumer mobile apps.</div></div></div>
-      <div class="fi"><div class="fq" onclick="faq(this)">What tools do you use? <span class="ficon">+</span></div><div class="fa"><div class="fa-in">Figma and Adobe XD for design and prototyping. Protopie for advanced micro-interactions. Marvel and Balsamiq for rapid wireframing. Dora for no-code web design.</div></div></div>
-      <div class="fi"><div class="fq" onclick="faq(this)">Are you available for freelance work? <span class="ficon">+</span></div><div class="fa"><div class="fa-in">Yes — I'm open to both freelance projects and full-time opportunities. Reach out at bediprashant143@gmail.com with your project brief.</div></div></div>
-      <div class="fi"><div class="fq" onclick="faq(this)">Can I see more of your work? <span class="ficon">+</span></div><div class="fa"><div class="fa-in">Absolutely — visit behance.net/grafiction for my full portfolio with 9+ detailed case studies including healthcare, university management, travel, and AI product work.</div></div></div>
-      <div class="fi"><div class="fq" onclick="faq(this)">How do we start working together? <span class="ficon">+</span></div><div class="fa"><div class="fa-in">Email me at bediprashant143@gmail.com or call 862 982 1047. A 30-min discovery call is usually the best first step.</div></div></div>
-    </div>
-  </section>
-
-  <!-- INSTAGRAM GALLERY -->
-  <section class="insta-sec">
-    <div class="insta-hd reveal">
-      <div>
-        <div class="section-label" style="margin-bottom:1rem">Through the Lens</div>
-        <p style="color:var(--muted);font-size:.88rem;max-width:380px;line-height:1.75">Design is my profession, photography is my passion — candid street moments from <strong style="color:var(--white)">@prick.clicks</strong>.</p>
-      </div>
-      <a href="https://www.instagram.com/prick.clicks" target="_blank" rel="noopener" class="insta-link">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
-        @prick.clicks
+  <!-- NAVIGATION -->
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Main">
+      <a class="brand-link" id="brandHomeLink" href="#home">
+        <img id="navProfileImg" data-slot="profile/avatar" src="assets/images/profile/avatar.webp" alt="Prashant Bedi" class="brand-avatar" width="30" height="30">
+        <span>[ PRASHANT BEDI ]</span>
       </a>
-    </div>
-    <div class="g-scroll reveal" id="gallery-home"></div>
-  </section>
 
-  <div class="cta-sec reveal">
-    <h2>Ready to design something <em>great</em>?</h2>
-    <p>Let's turn your product vision into an experience users love.</p>
-    <a href="mailto:bediprashant143@gmail.com" class="btn-dark">bediprashant143@gmail.com →</a>
+      <div class="nav-links">
+        <button type="button" class="nav-btn active" data-page="overview">Overview</button>
+        <button type="button" class="nav-btn" data-page="work">Work</button>
+        <button type="button" class="nav-btn" data-page="about">About</button>
+        <button type="button" class="nav-btn" data-page="contact">Contact</button>
+      </div>
+
+      <div class="nav-right-actions">
+        <div class="nav-status-chip">
+          <span class="pulse-dot"></span>
+          <span>AVAILABLE FOR WORK</span>
+        </div>
+        <button type="button" class="btn btn-primary nav-cta-btn" style="padding:0.46rem 0.9rem;" data-page="contact">[ LET’S TALK ]</button>
+        <button type="button" class="mobile-menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNavDrawer">[ MENU ]</button>
+      </div>
+    </nav>
+
+  </header>
+
+  <!-- FULL-SCREEN MENU (mobile + tablet) -->
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
+    <div class="mnd-top">
+      <span class="mono-tag accent">// MENU</span>
+      <button type="button" class="mnd-close" id="menuClose" aria-label="Close menu"><span aria-hidden="true">✕</span><span>CLOSE</span></button>
+    </div>
+    <nav class="mnd-links" aria-label="Primary">
+      <button type="button" class="nav-btn active" data-page="overview"><i>01</i><span>Overview</span></button>
+      <button type="button" class="nav-btn" data-page="work"><i>02</i><span>Work</span></button>
+      <button type="button" class="nav-btn" data-page="about"><i>03</i><span>About</span></button>
+      <button type="button" class="nav-btn" data-page="contact"><i>04</i><span>Contact</span></button>
+    </nav>
+    <div class="mnd-foot">
+      <button type="button" class="btn btn-primary mnd-cta" data-page="contact">[ LET’S TALK ]</button>
+      <div class="mnd-contact">
+        <a href="mailto:bediprashant143@gmail.com">bediprashant143@gmail.com</a>
+        <a href="tel:+918360174105">+91 8360174105</a>
+      </div>
+      <div class="mnd-social">
+        <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+        <a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://www.instagram.com/shots.by.prashant" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+      </div>
+    </div>
   </div>
 
-  <footer>
-    <div class="fl" onclick="nav('home')">Prashant Bedi</div>
-    <ul class="flinks">
-      <li><a href="https://www.behance.net/grafiction" target="_blank">Behance</a></li>
-      <li><a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank">LinkedIn</a></li>
-      <li><a href="https://www.instagram.com/prick.clicks" target="_blank">@prick.clicks</a></li>
-      <li><a href="mailto:bediprashant143@gmail.com">Email</a></li>
-    </ul>
-    <div class="fcopy">© 2026 Prashant Bedi. All rights reserved.</div>
+  <!-- ACCESSIBILITY -->
+  <div class="a11y-top-dock" id="a11yFloatingDock">
+    <button type="button" class="a11y-top-trigger" id="a11yPanelTriggerBtn" aria-label="Open accessibility settings" title="Accessibility settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle class="a11y-head" cx="12" cy="4.5" r="1.75" fill="currentColor" stroke="none"></circle>
+        <path class="a11y-arms" d="M5 9.5h14"></path>
+        <path d="M12 9.5v4.5"></path>
+        <path d="M12 14l-3.2 6.5"></path>
+        <path d="M12 14l3.2 6.5"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="modal-backdrop a11y-inline-popover" id="a11yComfortModal">
+    <div class="a11y-comfort-panel" id="a11yComfortPanel" role="dialog" aria-modal="true" aria-labelledby="a11yModalTitle" aria-describedby="a11yModalSub">
+      <div class="a11y-panel-top">
+        <span class="a11y-panel-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.75" fill="currentColor" stroke="none"></circle><path d="M5 9.5h14"></path><path d="M12 9.5v4.5"></path><path d="M12 14l-3.2 6.5"></path><path d="M12 14l3.2 6.5"></path></svg>
+        </span>
+        <div class="a11y-panel-meta">
+          <h2 id="a11yModalTitle" class="a11y-panel-title">Accessibility</h2>
+          <p id="a11yModalSub" class="a11y-panel-sub">Make the site comfortable for you. Settings apply instantly.</p>
+        </div>
+        <button type="button" class="a11y-btn a11y-btn-close" data-act="close-modals" aria-label="Close accessibility settings" id="a11yCloseBtn"><span aria-hidden="true">✕</span></button>
+      </div>
+
+      <div class="a11y-body">
+        <section class="a11y-group" aria-labelledby="a11yTextLbl">
+          <h3 class="a11y-group-title" id="a11yTextLbl">Text size</h3>
+          <div class="a11y-stepper" role="group" aria-labelledby="a11yTextLbl">
+            <button type="button" class="a11y-step" data-act="text-down" aria-label="Decrease text size">A<small>−</small></button>
+            <output class="a11y-step-val" id="a11yTextVal" aria-live="polite">100%</output>
+            <button type="button" class="a11y-step" data-act="text-up" aria-label="Increase text size">A<small>+</small></button>
+            <button type="button" class="a11y-link-btn" data-act="text-reset">Reset</button>
+          </div>
+        </section>
+
+        <section class="a11y-group" aria-labelledby="a11yPrefLbl">
+          <h3 class="a11y-group-title" id="a11yPrefLbl">Display &amp; motion</h3>
+          <ul class="a11y-list">
+            <li class="a11y-row">
+              <div class="a11y-row-text"><span class="a11y-row-name" id="lblContrast">High contrast</span><span class="a11y-row-desc">Stronger text and borders for easier reading.</span></div>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" aria-labelledby="lblContrast" data-act="contrast" id="a11yContrastSwitch"><span class="a11y-switch-state" aria-hidden="true">Off</span><span class="a11y-switch-knob" aria-hidden="true"></span></button>
+            </li>
+            <li class="a11y-row">
+              <div class="a11y-row-text"><span class="a11y-row-name" id="lblMotion">Motion</span><span class="a11y-row-desc">Turn off to pause animations and the symbol portrait.</span></div>
+              <button type="button" class="a11y-switch on" role="switch" aria-checked="true" aria-labelledby="lblMotion" data-comfort="motion" id="comfortMotionCard"><span class="a11y-switch-state" id="comfortMotionState" aria-hidden="true">On</span><span class="a11y-switch-knob" aria-hidden="true"></span></button>
+            </li>
+            <li class="a11y-row">
+              <div class="a11y-row-text"><span class="a11y-row-name" id="lblPointer">Large pointer</span><span class="a11y-row-desc">A big ring follows your cursor.</span></div>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" aria-labelledby="lblPointer" data-comfort="pointer" id="comfortPointerCard"><span class="a11y-switch-state" id="comfortPointerState" aria-hidden="true">Off</span><span class="a11y-switch-knob" aria-hidden="true"></span></button>
+            </li>
+            <li class="a11y-row">
+              <div class="a11y-row-text"><span class="a11y-row-name" id="lblSound">Sound</span><span class="a11y-row-desc">Soft ticks on navigation and clicks.</span></div>
+              <button type="button" class="a11y-switch" role="switch" aria-checked="false" aria-labelledby="lblSound" data-comfort="sound" id="comfortSoundCard"><span class="a11y-switch-state" id="comfortSoundState" aria-hidden="true">Off</span><span class="a11y-switch-knob" aria-hidden="true"></span></button>
+            </li>
+            <li class="a11y-row">
+              <div class="a11y-row-text"><span class="a11y-row-name" id="lblStatus">Live status</span><span class="a11y-row-desc">Clock and availability indicators.</span></div>
+              <button type="button" class="a11y-switch on" role="switch" aria-checked="true" aria-labelledby="lblStatus" data-comfort="nav" id="comfortNavCard"><span class="a11y-switch-state" id="comfortNavState" aria-hidden="true">On</span><span class="a11y-switch-knob" aria-hidden="true"></span></button>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="a11y-panel-foot">
+        <button type="button" class="a11y-link-btn" data-act="a11y-reset">Reset all</button>
+        <span class="a11y-hint"><kbd>Esc</kbd> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- 1 · OVERVIEW -->
+    <div id="page-overview" class="page-view active">
+      <section class="hero-section">
+        <div class="container">
+          <div class="hero-meta-strip">
+            <span class="mono-tag">// SENIOR PRODUCT &amp; UI/UX DESIGNER · SCRYAI</span>
+            <span class="mono-tag live-clock-wrap" id="heroLiveClock">// LOCAL TIME — IST · CHANDIGARH, IN</span>
+          </div>
+
+          <div class="hero-grid">
+            <div>
+              <div class="hero-kicker">
+                <span class="mono-bracket">7+ YEARS IN PRODUCT</span>
+                <span class="mono-tag">HEALTHCARE · AI · SAAS · MOBILE</span>
+              </div>
+
+              <h1 class="hero-title">
+                Building <span class="serif-contrast">scalable</span> product experiences.
+              </h1>
+
+              <p class="hero-lead">
+                Human-first products for people, systems and <strong>AI in the loop</strong>. I lead a team of 8 designers, turning dense clinical and analytical workflows into calm, trustworthy interfaces.
+              </p>
+
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-page="work">[ EXPLORE CASE STUDIES → ]</button>
+                <button type="button" class="btn" data-copy="bediprashant143@gmail.com">// BEDIPRASHANT143@GMAIL.COM</button>
+              </div>
+            </div>
+
+            <div class="ascii-viewport ascii-classic">
+              <div class="ascii-header">
+                <span class="mono-tag" id="heroTag">// ASCII.RENDER_01</span>
+                <span class="mono-bracket">REAL-TIME RENDER</span>
+              </div>
+              <div class="ascii-canvas-wrap" id="asciiViewportBox" title="Move cursor across field to perturb wave">
+                <canvas id="asciiPortrait" role="img" aria-label="Animated 3D point-cloud scan of a human skull and spine" hidden></canvas>
+                <pre id="asciiRenderPre" aria-hidden="true"></pre>
+              </div>
+              <div class="ascii-footer">
+                <span id="heroFootL">FIELD: HARMONIC TOPOLOGY</span>
+                <span id="heroFootR">INTERACTIVE · MOVE CURSOR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker-bar" aria-hidden="true">
+        <div class="ticker-track">
+          <span class="ticker-item"><span>//</span>PRODUCT DESIGN</span><span class="ticker-item"><span>//</span>DESIGN SYSTEMS</span><span class="ticker-item"><span>//</span>AI WORKFLOWS</span><span class="ticker-item"><span>//</span>CLINICAL &amp; RPM UX</span><span class="ticker-item"><span>//</span>INTERFACE CRAFT</span><span class="ticker-item"><span>//</span>TEAM LEADERSHIP</span>
+          <span class="ticker-item"><span>//</span>PRODUCT DESIGN</span><span class="ticker-item"><span>//</span>DESIGN SYSTEMS</span><span class="ticker-item"><span>//</span>AI WORKFLOWS</span><span class="ticker-item"><span>//</span>CLINICAL &amp; RPM UX</span><span class="ticker-item"><span>//</span>INTERFACE CRAFT</span><span class="ticker-item"><span>//</span>TEAM LEADERSHIP</span>
+        </div>
+      </div>
+
+      <section class="intro-telemetry-section">
+        <div class="container">
+          <span class="mono-bracket">INTRO</span>
+          <h2 class="intro-statement">
+            I design systems, workflows and interfaces for complex digital products — from healthcare platforms to AI-assisted enterprise tools and consumer apps.
+          </h2>
+          <div class="metrics-ledger" id="statsLedger"></div>
+        </div>
+      </section>
+
+      <!-- FEATURED (newest HOME_LIMIT from Behance) -->
+      <section class="section-block" id="work-home">
+        <div class="container">
+          <div class="section-head-row">
+            <div>
+              <span class="mono-tag accent" id="homeWorkKicker">// CASE STUDIES · LATEST FROM BEHANCE</span>
+              <h2 class="section-heading">Featured <span class="serif-contrast">projects</span></h2>
+              <p class="section-sub">The newest case studies, straight from my Behance profile. Older work lives on the Work page.</p>
+            </div>
+            <button type="button" class="btn" data-page="work">[ VIEW ALL → ]</button>
+          </div>
+        </div>
+
+        <div class="work-fullwidth-wrap">
+          <div class="work-list" id="homeWorkList"></div>
+        </div>
+
+        <div class="container">
+          <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.75rem; margin-top:2.75rem;">
+            <button type="button" class="btn btn-primary" data-page="work" id="viewAllBtn">[ VIEW ALL CASE STUDIES → ]</button>
+            <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer" class="btn">FOLLOW ON BEHANCE ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERTISE -->
+      <section class="section-block" id="expertise">
+        <div class="container">
+          <div class="section-head-row">
+            <div>
+              <span class="mono-tag accent">// WHAT I DO</span>
+              <h2 class="section-heading">Expertise across <span class="serif-contrast">multiple domains</span></h2>
+              <p class="section-sub">One human-first design process, applied from healthcare to fintech and from AI to e-commerce.</p>
+            </div>
+            <span class="mono-bracket">04 CAPABILITIES</span>
+          </div>
+
+          <div class="domain-chips" aria-label="Domains I have designed for">
+            <span class="work-pill-tag">HEALTHCARE</span><span class="work-pill-tag">AI &amp; DATA</span><span class="work-pill-tag">EDUCATION</span><span class="work-pill-tag">FINTECH</span><span class="work-pill-tag">E-COMMERCE</span><span class="work-pill-tag">TRAVEL</span><span class="work-pill-tag">CONSUMER APPS</span><span class="work-pill-tag">SAAS DASHBOARDS</span>
+          </div>
+
+          <div class="capabilities-grid">
+            <div class="cap-card">
+              <div><span class="mono-bracket">01</span><h3 class="cap-title">HEALTHCARE UX</h3>
+                <p class="cap-desc">Patient portals, RPM, e-pharmacy and AI health tools — web and mobile experiences clinicians and patients trust.</p></div>
+              <div class="cap-tokens">RPM / EHR / E-PHARMACY</div>
+            </div>
+            <div class="cap-card">
+              <div><span class="mono-bracket">02</span><h3 class="cap-title">AI-POWERED UX</h3>
+                <p class="cap-desc">Adaptive, data-driven interfaces that bridge data science with human-centred design and keep people in control.</p></div>
+              <div class="cap-tokens">EXPLAINABILITY / TESTING</div>
+            </div>
+            <div class="cap-card">
+              <div><span class="mono-bracket">03</span><h3 class="cap-title">DESIGN SYSTEMS</h3>
+                <p class="cap-desc">Components, tokens and docs that keep products consistent, scalable and accessible across modules.</p></div>
+              <div class="cap-tokens">TOKENS / COMPONENTS / DOCS</div>
+            </div>
+            <div class="cap-card">
+              <div><span class="mono-bracket">04</span><h3 class="cap-title">MOBILE &amp; GRAPHIC</h3>
+                <p class="cap-desc">Pixel-perfect iOS &amp; Android UI with smooth motion, plus brand identity, logos and marketing collateral.</p></div>
+              <div class="cap-tokens">UI / MOTION / BRAND</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOK LOCATOR -->
+      <section class="section-block" id="book-locator">
+        <div class="container">
+          <div class="section-head-row" style="margin-bottom:2.25rem;">
+            <div>
+              <span class="mono-tag accent">// NOW BUILDING · MY OWN PRODUCT</span>
+              <h2 class="section-heading">Book Locator — find the <span class="serif-contrast">book,</span> skip the hunt</h2>
+            </div>
+            <span class="mono-bracket">B2C · BUILT WITH AI</span>
+          </div>
+
+          <div class="lab-card">
+            <div>
+              <div class="work-tags-row" style="margin-bottom:1rem;">
+                <span class="work-pill-tag">MOBILE APP</span><span class="work-pill-tag">B2C</span><span class="work-pill-tag">BUILT WITH AI</span><span class="work-pill-tag">IN PROGRESS</span>
+              </div>
+              <p class="work-row-excerpt" style="max-width:56ch;">
+                A mobile app I’m designing and building with AI. Students find which <strong>nearby store actually has their book in stock</strong>, then visit and buy it — or order online. Shopkeepers create an inventory and sell more.
+              </p>
+              <div class="mono-tag" style="margin-bottom:0.6rem;">// WHY THIS APP</div>
+              <ul class="bl-why">
+                <li><b>Online orders take days</b> — time students don’t have before a class or exam.</li>
+                <li><b>Books are out of stock</b> — they walk into a store and hardly find the one they came for.</li>
+                <li><b>Store-hopping wastes time</b> — one title can mean visiting several bookshops.</li>
+              </ul>
+              <div class="bl-sides">
+                <div class="exp-card"><div class="mono-tag accent">// FOR BOOK SEEKERS</div>
+                  <ul><li>Search the book you need</li><li>See nearby stores with it in stock</li><li>Visit &amp; buy, or order online</li></ul></div>
+                <div class="exp-card"><div class="mono-tag accent">// FOR SHOPKEEPERS</div>
+                  <ul><li>Create and update inventory</li><li>Reach students nearby</li><li>Increase sales</li></ul></div>
+              </div>
+              <div class="work-actions">
+                <a class="btn btn-primary" id="blPrototypeLink" href="https://aistudio.google.com/apps/d1a19cf7-0a23-48e4-9f85-7cb6be6f8950" target="_blank" rel="noopener noreferrer">[ OPEN THE PROTOTYPE ]</a>
+                <a class="btn" href="mailto:bediprashant143@gmail.com?subject=Book%20Locator">TALK ABOUT BOOK LOCATOR</a>
+              </div>
+            </div>
+
+            <div class="work-media-frame" id="blFrame" data-frame="book-locator/cover" style="cursor:default;">
+              <div class="bl-mock" aria-hidden="true">
+                <div class="ph"><b>Search</b><i class="a"></i><div class="row"><u></u><div><i></i><i class="s"></i></div></div><div class="row"><u></u><div><i></i><i class="s"></i></div></div><div class="row"><u></u><div><i></i><i class="s"></i></div></div></div>
+                <div class="ph"><b>Stores near you</b><div class="pin"></div><i></i><i class="s"></i></div>
+                <div class="ph"><b>Inventory</b><div class="row"><u></u><div><i></i><i class="s"></i></div></div><div class="row"><u></u><div><i></i><i class="s"></i></div></div><i class="a"></i></div>
+              </div>
+              <img data-slot="book-locator/cover" alt="Book Locator app screens" loading="lazy" style="position:relative;display:none;">
+              <button type="button" class="quick-img-upload-btn" data-pick="book-locator/cover">+ CHOOSE IMAGE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INSTAGRAM -->
+      <section class="section-block" id="snapshots">
+        <div class="container">
+          <div class="section-head-row" style="margin-bottom:2.25rem;">
+            <div class="insta-head">
+              <img class="insta-avatar" data-slot="profile/instagram-avatar" src="assets/images/profile/instagram-avatar.webp" alt="Instagram profile picture" width="58" height="58">
+              <div>
+                <span class="mono-tag accent">// VISUAL LOG &amp; INSTAGRAM</span>
+                <h2 class="section-heading">Design <span class="serif-contrast">snapshots</span></h2>
+              </div>
+            </div>
+            <a id="instagramHeaderLink" href="https://www.instagram.com/shots.by.prashant" target="_blank" rel="noopener noreferrer" class="btn">[ FOLLOW @SHOTS.BY.PRASHANT ↗ ]</a>
+          </div>
+          <div class="insta-gallery-grid" id="instagramGalleryGrid" tabindex="0" role="group" aria-label="Instagram photos — swipe or use arrow keys"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2 · WORK -->
+    <div id="page-work" class="page-view">
+      <section class="section-block">
+        <div class="container">
+          <div class="section-head-row" style="margin-bottom:1.5rem;">
+            <div>
+              <span class="mono-tag accent" id="archiveKicker">// CASE STUDY ARCHIVE · BEHANCE.NET/GRAFICTION</span>
+              <h1 class="section-heading">Latest <span class="serif-contrast">case</span> studies</h1>
+              <p class="section-sub">The 8 latest projects, in the same order as my Behance uploads. Open any one for the story and interface details — the complete archive lives on Behance.</p>
+              <p class="live-feed-note" id="feedNote"></p>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="workFilters" hidden></div>
+
+          <div class="work-toolbar-row">
+            <span class="mono-tag" id="resultCount"></span>
+            <div class="work-view-toggles">
+              <button type="button" class="view-mode-btn active" data-density="2col">2-Col Grid</button>
+              <button type="button" class="view-mode-btn" data-density="3col">3-Col Compact</button>
+            </div>
+          </div>
+
+          <div class="case-grid" id="allWorkList"></div>
+
+          <div style="display:flex; justify-content:center; margin-top:3rem;">
+            <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer" class="btn btn-primary">[ VIEW ALL ON BEHANCE ↗ ]</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2B · CASE DETAIL -->
+    <div id="page-case-detail" class="page-view">
+      <section class="section-block">
+        <div class="container">
+          <div class="case-detail-topbar">
+            <button type="button" class="btn" data-page="work">[ ← BACK TO WORK ]</button>
+            <a id="detailTopBehanceBtn" href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer" class="btn btn-primary">[ COMPLETE CASE STUDY ON BEHANCE ↗ ]</a>
+          </div>
+
+          <div class="work-tags-row" id="detailTagsRow" style="margin-bottom:1rem;"></div>
+          <h1 class="section-heading" id="detailTitle" style="font-size:clamp(2.1rem, 4.2vw, 3.35rem);"></h1>
+          <p class="section-sub" id="detailDesc" style="max-width:64ch;"></p>
+
+          <div class="case-detail-meta-strip">
+            <div><div class="mono-tag">// ROLE</div><div style="font-size:0.95rem; margin-top:0.35rem;" id="detailRole"></div></div>
+            <div><div class="mono-tag">// DOMAIN</div><div style="font-size:0.95rem; margin-top:0.35rem;" id="detailDomain"></div></div>
+            <div><div class="mono-tag">// PLATFORM</div><div style="font-size:0.95rem; margin-top:0.35rem;" id="detailPlatform"></div></div>
+            <div><div class="mono-tag">// PUBLISHED ON</div><div style="font-size:0.95rem; margin-top:0.35rem;" id="detailSource"></div></div>
+          </div>
+
+          <div class="case-detail-hero-media" id="detailHeroFrame">
+            <img id="detailCoverImg" alt="">
+            <button type="button" class="quick-img-upload-btn" id="detailCoverUploadBtn">+ CHOOSE HERO IMAGE</button>
+          </div>
+
+          <div class="case-detail-two-col">
+            <div class="exp-card">
+              <div class="mono-tag accent">// 01 · PROBLEM &amp; CONTEXT</div>
+              <h3 class="work-row-title" style="font-size:1.3rem; margin-top:0.5rem; cursor:default;">The Challenge</h3>
+              <p id="detailProblemText" style="color:var(--text-secondary); font-size:0.95rem;"></p>
+            </div>
+            <div class="exp-card">
+              <div class="mono-tag accent">// 02 · APPROACH &amp; OUTCOME</div>
+              <h3 class="work-row-title" style="font-size:1.3rem; margin-top:0.5rem; cursor:default;">Design Solution</h3>
+              <p id="detailSolutionText" style="color:var(--text-secondary); font-size:0.95rem;"></p>
+            </div>
+          </div>
+
+          <div class="case-detail-metrics-grid" id="detailMetricsGrid"></div>
+
+          <div class="exp-card" style="margin-bottom:3rem;" id="detailHighlightsCard">
+            <div class="mono-tag accent">// 03 · KEY HIGHLIGHTS</div>
+            <ul id="detailHighlightsList" style="list-style:none; display:grid; gap:0.75rem; color:var(--text-secondary); font-size:0.95rem; margin-top:0.85rem;"></ul>
+            <div class="tool-row" id="detailTools"></div>
+          </div>
+
+          <div id="detailGallerySection">
+            <div class="mono-tag accent">// 04 · INTERFACE DETAILS</div>
+            <div class="case-detail-gallery" id="detailGalleryPlates"></div>
+          </div>
+
+          <div id="detailFeatureSection" style="margin-bottom:3rem;">
+            <div class="mono-tag accent">// 05 · PROJECT VISUALS</div>
+            <div class="case-visuals" id="detailFeaturePlates"></div>
+          </div>
+
+          <div class="behance-band">
+            <span class="mono-tag accent">// THE FULL STORY</span>
+            <h3>See the complete story on Behance</h3>
+            <p>Research, process, every screen and the final outcome — the full case study is on my Behance profile.</p>
+            <a id="detailBottomBehanceBtn" href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer" class="btn btn-primary">[ VIEW COMPLETE CASE STUDY ON BEHANCE ↗ ]</a>
+          </div>
+
+          <div class="case-detail-footer-nav">
+            <button type="button" class="btn" id="detailPrevBtn">← Newer</button>
+            <button type="button" class="btn" data-page="work">All projects</button>
+            <button type="button" class="btn" id="detailNextBtn">Older →</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3 · ABOUT -->
+    <div id="page-about" class="page-view">
+      <section class="section-block">
+        <div class="container">
+          <span class="mono-tag accent">// ABOUT · CRAFT, CURIOSITY &amp; MAKING</span>
+          <h1 class="section-heading">Designing clarity inside <span class="serif-contrast">complex</span> systems.</h1>
+
+          <div class="about-editorial-layout">
+            <div>
+              <div class="about-profile-frame">
+                <img id="aboutProfileImg" data-slot="profile/portrait" src="assets/images/profile/portrait.webp" alt="Illustrated portrait of Prashant Bedi" width="800" height="1000">
+                <button type="button" class="quick-img-upload-btn" style="bottom:auto; top:0.65rem;" data-pick="profile/portrait">+ CHOOSE PORTRAIT</button>
+                <div class="about-telemetry-list">
+                  <div class="about-telemetry-row"><span class="mono-tag">// LOCATION</span><span>CHANDIGARH, INDIA</span></div>
+                  <div class="about-telemetry-row"><span class="mono-tag">// EXPERIENCE</span><span>7+ YRS · SINCE 2018</span></div>
+                  <div class="about-telemetry-row"><span class="mono-tag">// TEAM LED</span><span>8 DESIGNERS</span></div>
+                  <div class="about-telemetry-row"><span class="mono-tag">// FOCUS</span><span>HEALTHCARE · AI · SYSTEMS</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p style="color:var(--text-secondary); font-size:1.04rem; line-height:1.82; max-width:56ch;">
+                I’m a UIX designer from Himachal Pradesh, based in Chandigarh. Over 7+ years across healthcare, AI and consumer apps I’ve led teams, built design systems and shipped 50+ web and mobile products — always bridging real user needs with business goals. Outside work I shoot street photography as <a href="https://www.instagram.com/shots.by.prashant" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">@shots.by.prashant</a>.
+              </p>
+
+              <div class="ledger-timeline" id="aboutCareerLedger">
+                <div class="ledger-entry active">
+                  <div class="ledger-entry-head">
+                    <div><div class="ledger-entry-title">Senior UIX Designer · ScryAI</div><div class="ledger-entry-sub">// GURUGRAM · ENTERPRISE AI &amp; DECISION INTELLIGENCE</div></div>
+                    <span class="work-pill-tag">MAY 2025 — PRESENT</span>
+                  </div>
+                  <div class="ledger-entry-body">Usability testing on AI products, collaborating with data scientists and establishing design systems for scalability and accessibility.</div>
+                </div>
+                <div class="ledger-entry">
+                  <div class="ledger-entry-head">
+                    <div><div class="ledger-entry-title">Creative Team Lead · Ditstek Innovations Pvt. Ltd</div><div class="ledger-entry-sub">// MOHALI · HEALTHCARE, RPM &amp; SAAS PRODUCTS</div></div>
+                    <span class="work-pill-tag">OCT 2020 — MAY 2025</span>
+                  </div>
+                  <div class="ledger-entry-body">Led a team of 8 designers and shipped 50+ web and mobile products. Deep expertise in healthcare UX — patient portals, behavioural health, RPM and AI health tools.</div>
+                </div>
+                <div class="ledger-entry">
+                  <div class="ledger-entry-head">
+                    <div><div class="ledger-entry-title">Graphic / UI Designer · Parmax Web Studio</div><div class="ledger-entry-sub">// MOHALI · WEB, BRANDING &amp; INTERACTIVE INTERFACES</div></div>
+                    <span class="work-pill-tag">FEB 2018 — OCT 2020</span>
+                  </div>
+                  <div class="ledger-entry-body">Designed websites, logos, brochures, infographics, newsletters and advertisements with a consistent, human-first aesthetic.</div>
+                </div>
+              </div>
+
+              <div style="margin-top:2rem;">
+                <div class="mono-tag accent" style="margin-bottom:0.7rem;">// TOOLKIT</div>
+                <div class="work-tags-row">
+                  <span class="work-pill-tag">FIGMA</span><span class="work-pill-tag">ADOBE XD</span><span class="work-pill-tag">PROTOPIE</span><span class="work-pill-tag">BALSAMIQ</span><span class="work-pill-tag">MARVEL</span><span class="work-pill-tag">ILLUSTRATOR</span><span class="work-pill-tag">PHOTOSHOP</span><span class="work-pill-tag">LIGHTROOM</span><span class="work-pill-tag">FIGJAM</span><span class="work-pill-tag">NOTION</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4 · CONTACT -->
+    <div id="page-contact" class="page-view">
+      <section class="contact-shell">
+        <div class="container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap:3.5rem; align-items:start;">
+          <div>
+            <span class="mono-tag accent">// CONTACT · LET’S WORK TOGETHER</span>
+            <h1 class="section-heading">Tell me what you’re <span class="serif-contrast">building.</span></h1>
+            <p class="section-sub" style="margin-bottom:2rem;">
+              Open to freelance projects, full-time roles, design-system work and AI-first product teams. A short note is all it takes.
+            </p>
+
+            <div class="contact-lines">
+              <a href="mailto:bediprashant143@gmail.com"><span>Email</span><span>bediprashant143@gmail.com</span></a>
+              <a href="tel:+918360174105"><span>Phone</span><span>+91 8360174105</span></a>
+              <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer"><span>Behance</span><span>behance.net/grafiction ↗</span></a>
+              <a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span>Prashant Kumar ↗</span></a>
+              <a href="https://www.instagram.com/shots.by.prashant" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>@shots.by.prashant ↗</span></a>
+            </div>
+
+            <div class="work-actions">
+              <button type="button" class="btn btn-primary" data-copy="bediprashant143@gmail.com">[ COPY EMAIL ]</button>
+              <a href="tel:+918360174105" class="btn">CALL +91 8360174105</a>
+            </div>
+          </div>
+
+          <div class="contact-card">
+            <form id="contact-form" novalidate>
+              <div class="form-field">
+                <label for="contactName">// YOUR NAME</label>
+                <input id="contactName" name="name" type="text" placeholder="Your name" required autocomplete="name">
+              </div>
+              <div class="form-field">
+                <label for="contactEmail">// EMAIL ADDRESS</label>
+                <input id="contactEmail" name="email" type="email" placeholder="you@company.com" required autocomplete="email">
+              </div>
+              <div class="form-field">
+                <label for="contactTopic">// WHAT’S IT ABOUT?</label>
+                <select id="contactTopic" name="topic"><option>Freelance project</option><option>Full-time role</option><option>Collaboration</option><option>Book Locator</option><option>Just saying hi</option></select>
+              </div>
+              <div class="form-field">
+                <label for="contactMsg">// MESSAGE</label>
+                <textarea id="contactMsg" name="message" rows="4" placeholder="A quick overview of your team, product or timeline…" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">[ OPEN IN MY EMAIL APP → ]</button>
+              <p class="form-note" id="form-note" role="status">This opens your email app with the message ready to send — nothing is stored on this site.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER / LAST SECTION -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cta-grid">
+        <div>
+          <span class="mono-bracket">LET'S TALK</span>
+          <div class="footer-kinetic">Ready to build <span class="serif-contrast">clear,</span> scalable products?</div>
+          <div class="cta-contact-lines">
+            <a href="mailto:bediprashant143@gmail.com">✉ bediprashant143@gmail.com</a>
+            <a href="tel:+918360174105">☎ +91 8360174105</a>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.85rem; align-items:flex-start;">
+          <span class="mono-tag live-clock-wrap" id="footerLiveClock">// LOCAL TIME — IST (GMT+5:30)</span>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+            <button type="button" class="btn btn-primary" data-page="contact">[ LET’S TALK ]</button>
+            <button type="button" class="btn" data-copy="bediprashant143@gmail.com">// COPY EMAIL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-meta-bar">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" class="nav-btn" data-page="overview">Overview</button>
+          <button type="button" class="nav-btn" data-page="work">Work</button>
+          <button type="button" class="nav-btn" data-page="about">About</button>
+          <button type="button" class="nav-btn" data-page="contact">Contact</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+          <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener noreferrer" class="btn" style="padding:0.48rem 0.9rem;">BEHANCE ↗</a>
+          <a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank" rel="noopener noreferrer" class="btn" style="padding:0.48rem 0.9rem;">LINKEDIN ↗</a>
+          <a href="https://www.instagram.com/shots.by.prashant" target="_blank" rel="noopener noreferrer" class="btn" style="padding:0.48rem 0.9rem;">INSTAGRAM ↗</a>
+        </div>
+      </div>
+
+      <div class="footer-watermark">Thank you for visiting.</div>
+    </div>
   </footer>
-</div>
 
-<!-- ======================= PROJECTS PAGE ======================= -->
-<div id="page-projects" class="page">
-  <div class="page-hero">
-    <div class="section-label">All Work</div>
-    <h1>9+ projects, one<br><em>constant obsession</em></h1>
-    <p>Healthcare, AI, education, travel, and consumer apps — every project grounded in research and shipped with craft.</p>
-  </div>
-  <div class="proj-grid">
-    <div class="proj-row">
-      <div class="pc reveal" onclick="nav('detail','scryai')">
-        <div class="pimg"><div class="pimg-in pAI"><div class="mock" style="width:80%;max-width:260px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:60%"></div><div class="mb a" style="width:38%"></div><div class="mch"><div class="mbv a" style="height:70%"></div><div class="mbv" style="height:45%"></div><div class="mbv a" style="height:85%"></div><div class="mbv" style="height:55%"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2025 · AI · Senior UIX Designer</div><div class="ptitle">ScryAI — AI Product UX</div><div class="pdesc">Adaptive UX for client-facing AI applications at ScryAI, Gurugram.</div><div class="pfoot"><div class="ptags"><span class="tag">AI</span><span class="tag">Design System</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d1" onclick="nav('detail','bhi')">
-        <div class="pimg"><div class="pimg-in pHC"><div class="mock" style="width:80%;max-width:260px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:55%"></div><div class="mb a" style="width:38%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2024 · Healthcare · Mobile + Web</div><div class="ptitle">Behavioural Healthcare App</div><div class="pdesc">Intelligence-based behavioural health — 33 appreciations on Behance.</div><div class="pfoot"><div class="ptags"><span class="tag">Healthcare</span><span class="tag">Mobile</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d2" onclick="nav('detail','healthcare')">
-        <div class="pimg"><div class="pimg-in pHC"><div class="mock" style="width:80%;max-width:260px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:60%"></div><div class="mr"><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2024 · Healthcare · Web + Mobile</div><div class="ptitle">Healthcare Web/Mobile App</div><div class="pdesc">Appointment booking, RPM &amp; e-pharmacy — 44 appreciations.</div><div class="pfoot"><div class="ptags"><span class="tag">e-pharmacy</span><span class="tag">RPM</span></div><span class="parr">↗</span></div></div>
-      </div>
-    </div>
-    <div class="proj-row">
-      <div class="pc reveal" onclick="nav('detail','university')">
-        <div class="pimg"><div class="pimg-in pUni"><div class="mock" style="width:80%;max-width:260px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb a" style="width:50%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2024 · Education · Web Platform</div><div class="ptitle">Universities Management Platform</div><div class="pdesc">Multi-university management system with complex information architecture.</div><div class="pfoot"><div class="ptags"><span class="tag">Education</span><span class="tag">SaaS</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d1" onclick="nav('detail','product')">
-        <div class="pimg"><div class="pimg-in pMob"><div class="mock" style="width:60%;max-width:180px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:50%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2023 · Mobile · E-commerce</div><div class="ptitle">Product Transition UI</div><div class="pdesc">Smooth product transition UI for mobile app — 4 appreciations.</div><div class="pfoot"><div class="ptags"><span class="tag">Mobile</span><span class="tag">Animation</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d2" onclick="nav('detail','travel')">
-        <div class="pimg"><div class="pimg-in pTrv"><div class="mock" style="width:60%;max-width:160px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:55%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2023 · Travel · Mobile App</div><div class="ptitle">Travel Guide Mobile App</div><div class="pdesc">Immersive travel guide application with intuitive discovery experience.</div><div class="pfoot"><div class="ptags"><span class="tag">Travel</span><span class="tag">Consumer</span></div><span class="parr">↗</span></div></div>
-      </div>
-    </div>
-    <div class="proj-row">
-      <div class="pc reveal" onclick="nav('detail','pharmacy')">
-        <div class="pimg"><div class="pimg-in pRPM"><div class="mock" style="width:80%;max-width:260px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb" style="width:60%"></div><div class="mb a" style="width:35%"></div><div class="mr"><div class="mbox"></div><div class="mbox a"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2023 · Healthcare · Mobile</div><div class="ptitle">Medicines Reminder + e-Pharmacy</div><div class="pdesc">Medicines reminder, e-pharmacy, and appointment booking — 108 Behance views.</div><div class="pfoot"><div class="ptags"><span class="tag">Healthcare</span><span class="tag">Mobile</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d1" onclick="nav('detail','rpm')">
-        <div class="pimg"><div class="pimg-in pRPM"><div class="mock" style="width:60%;max-width:180px"><div class="mh"><div class="md"></div><div class="md"></div><div class="md"></div></div><div class="mb a" style="width:50%"></div><div class="mr"><div class="mbox a"></div><div class="mbox"></div></div></div></div><div class="povr"><span class="povr-lbl">View case study</span></div></div>
-        <div class="pinfo"><div class="pyear">2022 · Healthcare · Mobile</div><div class="ptitle">RPM Healthcare Mobile App</div><div class="pdesc">Remote Patient Monitoring application for continuous health tracking.</div><div class="pfoot"><div class="ptags"><span class="tag">RPM</span><span class="tag">Healthcare</span></div><span class="parr">↗</span></div></div>
-      </div>
-      <div class="pc reveal reveal-d2">
-        <div class="pimg"><div class="pimg-in" style="background:radial-gradient(ellipse at 60% 40%,#2a2a2a 0%,#080808 70%);display:flex;align-items:center;justify-content:center"><a href="https://www.behance.net/grafiction" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-family:var(--fd);font-size:1.1rem;font-style:italic;opacity:.7">View all on Behance ↗</a></div></div>
-        <div class="pinfo"><div class="pyear">9+ projects total</div><div class="ptitle">More on Behance</div><div class="pdesc">See all case studies at behance.net/grafiction</div><div class="pfoot"><div class="ptags"><span class="tag">behance.net/grafiction</span></div><span class="parr">↗</span></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="cta-sec reveal" style="margin-top:5rem">
-    <h2>Like what you see?</h2>
-    <p>Let's build something meaningful together.</p>
-    <a href="mailto:bediprashant143@gmail.com" class="btn-dark">Get in touch →</a>
-  </div>
-  <footer>
-    <div class="fl" onclick="nav('home')">Prashant Bedi</div>
-    <ul class="flinks">
-      <li><a href="https://www.behance.net/grafiction" target="_blank">Behance</a></li>
-      <li><a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank">LinkedIn</a></li>
-      <li><a href="https://www.instagram.com/prick.clicks" target="_blank">Instagram</a></li>
-    </ul>
-    <div class="fcopy">© 2026 Prashant Bedi.</div>
-  </footer>
-</div>
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
-<!-- ======================= DETAIL PAGE ======================= -->
-<div id="page-detail" class="page">
-  <div class="dhero">
-    <div class="dhero-bg" id="d-bg"></div>
-    <div class="dbc">
-      <a href="#" onclick="nav('projects');return false">Work</a>
-      <span>/</span><span id="d-bc">Project</span>
-    </div>
-    <h1 id="d-title">Project</h1>
-    <div class="dmeta" id="d-meta"></div>
-  </div>
-  <div class="dbody" id="d-body"></div>
-  <div class="dnav">
-    <a href="#" onclick="nav('projects');return false" class="dnav-btn">
-      <div><div class="dnav-lbl">← Back to</div><div class="dnav-title">All Projects</div></div>
-    </a>
-    <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener" class="dnav-btn">
-      <div style="text-align:right"><div class="dnav-lbl">Also explore →</div><div class="dnav-title">Behance Portfolio</div></div>
-    </a>
-  </div>
-  <footer>
-    <div class="fl" onclick="nav('home')">Prashant Bedi</div>
-    <ul class="flinks">
-      <li><a href="https://www.behance.net/grafiction" target="_blank">Behance</a></li>
-      <li><a href="#" onclick="nav('projects');return false">All Work</a></li>
-      <li><a href="#" onclick="nav('about');return false">About</a></li>
-    </ul>
-    <div class="fcopy">© 2026 Prashant Bedi.</div>
-  </footer>
-</div>
-
-<!-- ======================= ABOUT PAGE ======================= -->
-<div id="page-about" class="page">
-  <div class="about-hero">
-    <div class="ah-left">
-      <div class="section-label">About Me</div>
-      <h1>UIX Designer.<br><em>Team Lead.</em><br>Photographer.</h1>
-      <p>I'm Prashant Bedi — a UIX designer from Himachal Pradesh, currently based in Chandigarh. With 7+ years of experience across healthcare, AI, and consumer apps, I lead teams, craft design systems, and ship products people love to use.</p>
-      <div class="ah-actions">
-        <a href="mailto:bediprashant143@gmail.com" class="btn-primary">Say hello →</a>
-        <a href="https://www.behance.net/grafiction" target="_blank" class="btn-outline">View Behance ↗</a>
-      </div>
-    </div>
-    <div class="ah-photo">
-      <!--
-        PROFILE PHOTO: Edit PROFILE_PHOTO in js/config.js
-        to use your own image URL.
-      -->
-      <img
-        src="assets/Monochrome Photocentric Handwritten Social Media Manager Bio Instagram Post - 1.png"
-        alt="Prashant Bedi"
-        id="profile-photo"
-        onerror="this.parentElement.innerHTML='<div class=\'ah-photo-ph\'><svg width=\'64\' height=\'64\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'rgba(255,255,255,0.2)\' stroke-width=\'1\'><circle cx=\'12\' cy=\'8\' r=\'4\'/><path d=\'M4 20c0-4 3.6-7 8-7s8 3 8 7\'/></svg><span>Prashant Bedi</span></div>'"
-      />
-    </div>
-  </div>
-
-  <div class="about-body">
-    <div class="ab-text">
-      <h2>The story so far</h2>
-      <p>My design journey started in 2018 at Parmax Web Studio in Mohali, where I designed everything from logos and brochures to full websites.</p>
-      <p>At Ditstek Innovations (2020–2025), I grew into a Creative Team Lead — managing 6 designers, owning 50+ product launches, and building deep expertise in healthcare UX.</p>
-      <p>Since May 2025 at <a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank">ScryAI in Gurugram</a>, I'm working at the frontier of AI-powered design — making complex AI interfaces feel simple and human.</p>
-      <p>Outside work, I shoot street photography under <a href="https://www.instagram.com/prick.clicks" target="_blank">@prick.clicks</a> on Instagram.</p>
-    </div>
-    <div class="ab-skills">
-      <h3>Core Skills</h3>
-      <div class="sk-row"><div class="sk-name">UX / Product Design <span>Expert</span></div><div class="sk-track"><div class="sk-fill" data-w="95"></div></div></div>
-      <div class="sk-row"><div class="sk-name">Healthcare UX <span>Expert</span></div><div class="sk-track"><div class="sk-fill" data-w="92"></div></div></div>
-      <div class="sk-row"><div class="sk-name">Design Systems <span>Advanced</span></div><div class="sk-track"><div class="sk-fill" data-w="88"></div></div></div>
-      <div class="sk-row"><div class="sk-name">UI / Visual Design <span>Expert</span></div><div class="sk-track"><div class="sk-fill" data-w="90"></div></div></div>
-      <div class="sk-row"><div class="sk-name">Prototyping <span>Advanced</span></div><div class="sk-track"><div class="sk-fill" data-w="85"></div></div></div>
-      <div class="sk-row"><div class="sk-name">Graphic Design <span>Advanced</span></div><div class="sk-track"><div class="sk-fill" data-w="82"></div></div></div>
-      <div class="sk-row"><div class="sk-name">Team Leadership <span>Proficient</span></div><div class="sk-track"><div class="sk-fill" data-w="78"></div></div></div>
-    </div>
-  </div>
-
-  <section class="about-tl">
-    <div class="section-label">Experience</div>
-    <div class="tl-list">
-      <div class="tl-item reveal"><div class="tl-yr">May 2025–Now</div><div class="tl-co"><h4>Senior UIX Designer</h4><div class="tl-company">ScryAI · Gurugram</div><p>Usability testing on AI products, collaborating with data scientists, and establishing design systems for scalability and accessibility.</p></div></div>
-      <div class="tl-item reveal"><div class="tl-yr">Oct 2020–May 2025</div><div class="tl-co"><h4>Creative Team Lead</h4><div class="tl-company">Ditstek Innovations Pvt. Ltd · Mohali</div><p>Led a team of 6 designers. Shipped 50+ web and mobile products. Deep expertise in healthcare UX — patient portals, RPM, AI health tools.</p></div></div>
-      <div class="tl-item reveal"><div class="tl-yr">Feb 2018–Oct 2020</div><div class="tl-co"><h4>Graphic / UI Designer</h4><div class="tl-company">Parmax Web Studio · Mohali</div><p>Designed websites, logos, brochures, infographics, newsletters and advertisements.</p></div></div>
-      <div class="tl-item reveal"><div class="tl-yr">2015–2018</div><div class="tl-co"><h4>Diploma, Computer Science</h4><div class="tl-company">KC Polytechnic · Una, HP</div><p>Professional qualification in Computer Science — foundation for technical understanding of design implementation.</p></div></div>
-    </div>
-  </section>
-
-  <section class="about-tools">
-    <div class="section-label">Tools &amp; Stack</div>
-    <div class="tools-grid">
-      <div class="tool-card reveal"><div class="tool-icon">🎨</div><div class="tool-name">Figma</div></div>
-      <div class="tool-card reveal reveal-d1"><div class="tool-icon">🖌️</div><div class="tool-name">Adobe XD</div></div>
-      <div class="tool-card reveal reveal-d2"><div class="tool-icon">⚡</div><div class="tool-name">Protopie</div></div>
-      <div class="tool-card reveal"><div class="tool-icon">📐</div><div class="tool-name">Balsamiq</div></div>
-      <div class="tool-card reveal reveal-d1"><div class="tool-icon">🦸</div><div class="tool-name">Marvel</div></div>
-      <div class="tool-card reveal reveal-d2"><div class="tool-icon">🌐</div><div class="tool-name">Dora</div></div>
-      <div class="tool-card reveal"><div class="tool-icon">🖼️</div><div class="tool-name">Illustrator</div></div>
-      <div class="tool-card reveal reveal-d1"><div class="tool-icon">📷</div><div class="tool-name">Photoshop</div></div>
-      <div class="tool-card reveal reveal-d2"><div class="tool-icon">📋</div><div class="tool-name">Notion</div></div>
-      <div class="tool-card reveal"><div class="tool-icon">🗺️</div><div class="tool-name">FigJam</div></div>
-      <div class="tool-card reveal reveal-d1"><div class="tool-icon">🎞️</div><div class="tool-name">Lightroom</div></div>
-      <div class="tool-card reveal reveal-d2"><div class="tool-icon">🔗</div><div class="tool-name">Behance</div></div>
-    </div>
-  </section>
-
-  <section class="beh-strip">
-    <div class="insta-hd reveal">
-      <div>
-        <div class="section-label" style="margin-bottom:1rem">On Behance</div>
-        <p style="color:var(--muted);font-size:.88rem;max-width:380px;line-height:1.75">9+ case studies at <a href="https://www.behance.net/grafiction" target="_blank" style="color:var(--accent);text-decoration:none">behance.net/grafiction</a> — 922 project views, 112 appreciations.</p>
-      </div>
-      <a href="https://www.behance.net/grafiction" target="_blank" rel="noopener" class="insta-link">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        behance.net/grafiction
-      </a>
-    </div>
-    <div class="beh-grid reveal">
-      <a class="beh-card" href="https://www.behance.net/gallery/246589307/Intelligence-Based-Behavioural-Healthcare-Application" target="_blank">
-        <div class="beh-img"><img src="https://mir-s3-cdn-cf.behance.net/projects/404/3d07b8246589307.69c7a38ba320e.jpg" alt="Behavioural Healthcare" loading="lazy" onerror="this.parentElement.style.background='radial-gradient(ellipse at 40% 60%,#1a3a55 0%,#040d1a 70%)'"/><div class="beh-ovr"><span>View on Behance ↗</span></div></div>
-        <div class="beh-info"><div class="beh-title">Behavioural Healthcare App</div><div class="beh-views">33 appreciations · 1,313 views</div></div>
-      </a>
-      <a class="beh-card" href="https://www.behance.net/gallery/202689359/Healthcare-WebMobile-Application" target="_blank">
-        <div class="beh-img"><img src="https://mir-s3-cdn-cf.behance.net/projects/404/44a744202689359.Y3JvcCwzNzA4LDI5MDEsMjQ3LDA.jpg" alt="Healthcare App" loading="lazy" onerror="this.parentElement.style.background='radial-gradient(ellipse at 50% 50%,#1a3a55 0%,#040d1a 70%)'"/><div class="beh-ovr"><span>View on Behance ↗</span></div></div>
-        <div class="beh-info"><div class="beh-title">Healthcare Web/Mobile App</div><div class="beh-views">44 appreciations · 58 views</div></div>
-      </a>
-      <a class="beh-card" href="https://www.behance.net/gallery/201811393/Universities-management-web-Platform" target="_blank">
-        <div class="beh-img"><img src="https://mir-s3-cdn-cf.behance.net/projects/404/2b4225201811393.667fd2933f876.png" alt="Universities Platform" loading="lazy" onerror="this.parentElement.style.background='radial-gradient(ellipse at 40% 60%,#0d3d26 0%,#020e08 70%)'"/><div class="beh-ovr"><span>View on Behance ↗</span></div></div>
-        <div class="beh-info"><div class="beh-title">Universities Management Platform</div><div class="beh-views">3 appreciations · 36 views</div></div>
-      </a>
-      <a class="beh-card" href="https://www.behance.net/gallery/189552459/Medicines-Reminder-e-pharmacy-Appointment-booking" target="_blank">
-        <div class="beh-img"><img src="https://mir-s3-cdn-cf.behance.net/projects/404/0282b0189552459.Y3JvcCwxMTYzLDkxMCw0MCww.png" alt="e-pharmacy" loading="lazy" onerror="this.parentElement.style.background='radial-gradient(ellipse at 60% 40%,#3a1a2a 0%,#100508 70%)'"/><div class="beh-ovr"><span>View on Behance ↗</span></div></div>
-        <div class="beh-info"><div class="beh-title">Medicines Reminder + e-Pharmacy</div><div class="beh-views">2 appreciations · 108 views</div></div>
-      </a>
-    </div>
-  </section>
-
-  <section class="insta-sec" style="border-top:1px solid var(--border)">
-    <div class="insta-hd reveal">
-      <div>
-        <div class="section-label" style="margin-bottom:1rem">Through the Lens</div>
-        <p style="color:var(--muted);font-size:.88rem;max-width:380px;line-height:1.75">Street photography from <a href="https://www.instagram.com/prick.clicks" target="_blank" style="color:var(--accent);text-decoration:none">@prick.clicks</a> — moments that remind me to slow down and really see.</p>
-      </div>
-      <a href="https://www.instagram.com/prick.clicks" target="_blank" rel="noopener" class="insta-link">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>
-        Follow @prick.clicks
-      </a>
-    </div>
-    <div class="g-scroll reveal" id="gallery-about"></div>
-  </section>
-
-  <div class="cta-sec reveal">
-    <h2>Let's design something <em>together</em></h2>
-    <p>Available for freelance projects and full-time opportunities.</p>
-    <a href="mailto:bediprashant143@gmail.com" class="btn-dark">bediprashant143@gmail.com</a>
-  </div>
-
-  <footer>
-    <div class="fl" onclick="nav('home')">Prashant Bedi</div>
-    <ul class="flinks">
-      <li><a href="https://www.behance.net/grafiction" target="_blank">Behance</a></li>
-      <li><a href="https://www.linkedin.com/in/prashant-kumar-028828169/" target="_blank">LinkedIn</a></li>
-      <li><a href="https://www.instagram.com/prick.clicks" target="_blank">@prick.clicks</a></li>
-      <li><a href="tel:8629821047">+91 862 982 1047</a></li>
-    </ul>
-    <div class="fcopy">© 2026 Prashant Bedi. All rights reserved.</div>
-  </footer>
-</div>
-
-<!-- Load config first, then main logic -->
-<script src="config.js"></script>
-<script src="main.js"></script>
+  <script src="config.js"></script>
+  <script src="behance-feed.js"></script>
+  <script src="assets/images/manifest.js"></script>
+  <script src="case-studies.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
