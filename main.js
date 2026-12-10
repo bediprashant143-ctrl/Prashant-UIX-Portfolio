@@ -111,23 +111,75 @@ function initCanvas() {
 }
 
 /* ===== PAGE NAVIGATION ===== */
+/* ===== ROUTING — every page has its own link =====
+   #/            → Home
+   #/work        → Work (all projects)
+   #/about       → About
+   #/work/<id>   → a project, where <id> is a key of PROJ in config.js
+   Links can be shared, bookmarked, refreshed, and the back button works. */
+const ROUTE_TITLES = { home: 'UIX Designer', projects: 'Work', about: 'About' };
+
+function routeToHash(page, sub) {
+  if (page === 'detail') return '#/work/' + sub;
+  if (page === 'projects') return '#/work';
+  if (page === 'about') return '#/about';
+  return '#/';
+}
+
+function hashToRoute(hash) {
+  const parts = (hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'work' && parts[1]) {
+    return PROJ[parts[1]] ? { page: 'detail', sub: parts[1] } : { page: 'projects', sub: '' };
+  }
+  if (parts[0] === 'work' || parts[0] === 'projects') return { page: 'projects', sub: '' };
+  if (parts[0] === 'about') return { page: 'about', sub: '' };
+  return { page: 'home', sub: '' };
+}
+
+function setTitle(page, sub) {
+  let t = ROUTE_TITLES[page] || ROUTE_TITLES.home;
+  if (page === 'detail' && PROJ[sub]) {
+    const tmp = document.createElement('div'); tmp.innerHTML = PROJ[sub].title;
+    t = tmp.textContent.replace(/^\s*—\s*/, '').trim() || 'Work';
+  }
+  document.title = INFO.name + ' — ' + t;
+}
+
+/* Called from links and cards. Changes the URL; the hashchange listener shows the page. */
 function nav(page, sub = '') {
+  closeMobileMenu();
+  const hash = routeToHash(page, sub);
+  if (location.hash === hash) { showPage(hashToRoute(hash).page, hashToRoute(hash).sub); return; }
+  location.hash = hash;
+}
+
+window.addEventListener('hashchange', () => {
+  const r = hashToRoute(location.hash);
+  showPage(r.page, r.sub);
+});
+
+function showPage(page, sub = '', instant = false) {
   const ov = document.getElementById('page-overlay');
-  ov.classList.add('entering');
-  setTimeout(() => {
+  const swap = () => {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     if (page === 'detail') { loadDetail(sub); document.getElementById('page-detail').classList.add('active'); }
     else { document.getElementById('page-' + page).classList.add('active'); }
     window.scrollTo(0, 0);
     updateNavActive(page);
+    setTitle(page, sub);
     initReveal();
-    ov.classList.remove('entering'); ov.classList.add('leaving');
-    setTimeout(() => ov.classList.remove('leaving'), 500);
+    if (!instant) {
+      ov.classList.remove('entering'); ov.classList.add('leaving');
+      setTimeout(() => ov.classList.remove('leaving'), 500);
+    }
     if (page === 'home') { setTimeout(() => { initCanvas(); initCounters(); buildGallery('gallery-home'); injectProjectImages(); }, 80); }
     if (page === 'projects') { setTimeout(() => { injectProjectImages(); }, 80); }
     if (page === 'about') { setTimeout(() => { initSkills(); buildGallery('gallery-about'); }, 250); }
     setTimeout(addCursorTargets, 100);
-  }, 320);
+  };
+  if (instant) { swap(); return; }
+  ov.classList.add('entering');
+  setTimeout(swap, 320);
 }
 
 function updateNavActive(page) {
@@ -317,4 +369,8 @@ window.addEventListener('DOMContentLoaded', () => {
   initReveal();
   buildGallery('gallery-home');
   addCursorTargets();
+  // Open the page named in the URL (e.g. a shared link to #/work/bhi)
+  const r = hashToRoute(location.hash);
+  if (r.page !== 'home') showPage(r.page, r.sub, true);
+  else setTitle('home');
 });
