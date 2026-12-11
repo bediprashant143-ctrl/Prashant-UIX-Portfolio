@@ -164,12 +164,11 @@
   async function fill(img, slots, remote, label) {
     const frame = img.parentElement;
     let src = null;
-    for (const s of slots) { src = await findImage(s); if (src) break; }
-    if (!src && remote) {
-      // Behance serves the same cover in several sizes: try the sharper one first, then the one in the feed
-      const big = remote.replace("/projects/404/", "/projects/808/");
-      src = big !== remote && (await probe(big)) ? big : remote;
-    }
+    // Behance serves each cover in several sizes: the 808px one is twice as sharp as the local copies, so it wins
+    const big = remote ? remote.replace("/projects/404/", "/projects/max_808/") : "";
+    if (big && big !== remote && (await probe(big))) src = big;
+    if (!src) for (const s of slots) { src = await findImage(s); if (src) break; }
+    if (!src && remote) src = remote;
     if (!src) { frame.classList.add("no-img"); frame.setAttribute("data-ph", label || ""); img.removeAttribute("src"); return; }
     frame.classList.remove("no-img");
     img.onerror = () => { img.onerror = null; img.removeAttribute("src"); frame.classList.add("no-img"); frame.setAttribute("data-ph", label || ""); };
@@ -371,22 +370,26 @@
     $("#detailHighlightsList").innerHTML = c.highlights.map((h) => '<li><span style="color:var(--accent); font-family:var(--font-mono); margin-right:0.5rem;">→</span>' + esc(h) + "</li>").join("");
     $("#detailTools").innerHTML = c.tools.map((t) => '<span class="work-pill-tag">' + esc(up(t)) + "</span>").join("");
 
-    // hero: hero.* → cover.* → Behance cover
-    const heroImg = $("#detailCoverImg");
-    heroImg.alt = c.title;
-    $("#detailCoverUploadBtn").setAttribute("data-pick", "case-studies/" + c.slug + "/hero");
-    fill(heroImg, ["case-studies/" + c.slug + "/hero", coverSlot(c)], c.remoteCover, c.title);
-
-    // two fixed image slots at the bottom of the page: image-1, image-2 (always shown; a title card until a picture is added)
+    // project images: image-1, image-2. A page without them shows its story as text only (no cover, no placeholders).
     const feat = [];
     for (let n = 1; n <= 2; n++) { const s = "case-studies/" + c.slug + "/image-" + n; feat.push({ s, n, u: await findImage(s) }); }
     if (location.hash.replace("#", "") !== "case-" + slug) return true;
     const adm = isAdmin();
+    const hasImages = feat.some((x) => x.u);
+
+    // hero: the sharp Behance cover, shown whole at its own proportions → local hero.* / cover.* if Behance is unreachable
+    const heroImg = $("#detailCoverImg");
+    heroImg.alt = c.title;
+    $("#detailCoverUploadBtn").setAttribute("data-pick", "case-studies/" + c.slug + "/hero");
+    $("#detailHeroFrame").style.display = hasImages || adm ? "" : "none";
+    if (hasImages || adm) fill(heroImg, ["case-studies/" + c.slug + "/hero", coverSlot(c)], c.remoteCover, c.title);
+    else heroImg.removeAttribute("src");
+
     const fh = feat.map((x) => x.u
       ? '<div class="media-upload-wrap"><img src="' + esc(x.u) + '" alt="' + esc(c.title) + " — project image " + x.n + '" loading="lazy">' + (adm ? pickBtn(x.s, "+ REPLACE IMAGE 0" + x.n) : "") + "</div>"
-      : '<div class="media-upload-wrap no-img" data-ph="' + esc(c.title) + ' · visual 0' + x.n + '" role="img" aria-label="Project image ' + x.n + ' coming soon">' + (adm ? pickBtn(x.s, "+ ADD IMAGE 0" + x.n) : "") + "</div>").join("");
+      : adm ? '<div class="media-upload-wrap no-img" data-ph="' + esc(c.title) + ' · visual 0' + x.n + '" role="img" aria-label="Project image ' + x.n + '">' + pickBtn(x.s, "+ ADD IMAGE 0" + x.n) + "</div>" : "").join("");
     $("#detailFeaturePlates").innerHTML = fh;
-    $("#detailFeatureSection").style.display = "";
+    $("#detailFeatureSection").style.display = fh ? "" : "none";
 
     // gallery: gallery-1, gallery-2 … until one is missing
     const urls = [];
