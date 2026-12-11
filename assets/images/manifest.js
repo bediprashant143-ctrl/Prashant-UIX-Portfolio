@@ -19,6 +19,8 @@ window.IMAGE_MANIFEST = [
   "case-studies/remote-patient-monitoring-healthcare-platform/cover.webp",
   "case-studies/rpm-ehr-healthcare-web-application/image-1.webp",
   "case-studies/rpm-ehr-healthcare-web-application/image-2.webp",
+  "case-studies/rpm-healthcare-mobile-application/image-1.webp",
+  "case-studies/rpm-healthcare-mobile-application/image-2.webp",
   "case-studies/travel-guide-mobile-application/cover.webp",
   "case-studies/travel-guide-mobile-application/image-1.webp",
   "case-studies/travel-guide-mobile-application/image-2.webp",

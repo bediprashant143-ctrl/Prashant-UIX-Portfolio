@@ -2123,6 +2123,6 @@
 
     /* ---- two project images at the bottom of every case-study page ---- */
     .case-visuals { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.25rem; margin-top: 1.1rem; }
-    .case-visuals .media-upload-wrap.no-img { aspect-ratio: 16 / 10; }
-    .case-visuals .media-upload-wrap img { width: 100%; height: auto; display: block; }
+    .case-visuals .media-upload-wrap { aspect-ratio: 16 / 10; }
+    .case-visuals .media-upload-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
     @media (max-width: 720px) { .case-visuals { grid-template-columns: 1fr; gap: 1rem; } }
