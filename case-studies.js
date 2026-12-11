@@ -35,7 +35,26 @@ window.CASE_DETAILS = {
       "Healthcare"
     ],
     "summary": "A remote patient monitoring (RPM) and electronic health record (EHR) web application for healthcare.",
-    "platform": "Web"
+    "subtitle": "CareHalo, a role-aware workspace for remote care",
+    "platform": "Web",
+    "problem": "Remote readings only become useful when the care team can understand the patient around them. Vitals, adherence, assessments, notes and tasks were scattered, so clinicians spent time hunting for context instead of acting on it.",
+    "solution": "I designed a modular product architecture built around the care lifecycle. Navigation moves from organisation-level configuration to program operations and patient-level care: Administration, Programs, Patient care, Coordination and Performance, with supporting services available in context. The patient workspace brings trends, alerts, adherence, assessments, notes and tasks into a single review flow, alongside enrollment, vitals and compliance dashboards and program goals.",
+    "metrics": [
+      { "value": "5", "label": "PRODUCT AREAS ACROSS THE CARE LIFECYCLE" },
+      { "value": "1", "label": "REVIEW FLOW PER PATIENT" },
+      { "value": "24H", "label": "VITALS AND COMPLIANCE AT A GLANCE" }
+    ],
+    "highlights": [
+      "Role-aware workspace: Administration, Programs, Patient care, Coordination, Performance",
+      "Longitudinal vital trends with borderline and elevated thresholds",
+      "Program-specific tasks, questionnaires and goals",
+      "Shared care notes and intervention history",
+      "Enrollment, sessions and compliance dashboards for care teams",
+      "Claims, invoices, program reports and outcome summaries"
+    ],
+    "tools": [
+      "Figma"
+    ]
   },
   "remote-patient-monitoring-healthcare-platform": {
     "category": "Healthcare",
@@ -279,27 +298,12 @@ window.CASE_DETAILS = {
     "summary": "A Remote Patient Monitoring app enabling continuous health data collection and communication between patients and providers.",
     "role": "UIX Designer",
     "platform": "Mobile",
-    "problem": "Remote readings only become useful when the care team can understand the patient around them. Vitals, adherence, assessments, notes and tasks were scattered, so clinicians spent time hunting for context instead of acting on it.",
-    "solution": "I designed a modular product architecture built around the care lifecycle. Navigation moves from organisation-level configuration to program operations and patient-level care: Administration, Programs, Patient care, Coordination and Performance, with supporting services available in context. The patient workspace brings trends, alerts, adherence, assessments, notes and tasks into a single review flow, alongside enrollment, vitals and compliance dashboards and program goals.",
     "overview": [
       "A Remote Patient Monitoring app enabling continuous health data collection and communication between patients and providers."
     ],
-    "metrics": [
-      { "value": "5", "label": "PRODUCT AREAS ACROSS THE CARE LIFECYCLE" },
-      { "value": "1", "label": "REVIEW FLOW PER PATIENT" },
-      { "value": "24H", "label": "VITALS AND COMPLIANCE AT A GLANCE" }
-    ],
     "highlights": [
       "Calm UI for daily health check-ins",
-      "Real-time patient health monitoring interface",
-      "Role-aware workspace: Administration, Programs, Patient care, Coordination, Performance",
-      "Longitudinal vital trends with borderline and elevated thresholds",
-      "Program-specific tasks, questionnaires and goals",
-      "Shared care notes and intervention history",
-      "Claims, invoices, program reports and outcome summaries"
-    ],
-    "tools": [
-      "Figma"
+      "Real-time patient health monitoring interface"
     ]
   },
   "parking-space-booking-platform": {
