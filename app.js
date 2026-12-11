@@ -358,7 +358,6 @@
     $("#detailRole").textContent = c.role;
     $("#detailDomain").textContent = c.domain;
     $("#detailPlatform").textContent = c.platform || "—";
-    $("#detailSource").textContent = c.onBehance ? "Behance · #" + c.id : "This portfolio";
     $("#detailProblemText").textContent = c.problem;
     $("#detailSolutionText").textContent = c.solution;
 
