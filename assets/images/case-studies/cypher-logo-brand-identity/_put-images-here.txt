@@ -1,0 +1,7 @@
+Drop your images in this folder using these exact names:
+  cover.webp   card thumbnail, 16:10 works best, ~1200px wide
+  hero.webp    big image at the top of the case-study page (optional - falls back to cover)
+  gallery-1.webp, gallery-2.webp, gallery-3.webp ...   interface screens (numbering must have no gaps)
+.jpg / .jpeg / .png also work. Anything you do not add falls back to the Behance cover.
+Project: Cypher logo brand Identity
+Behance: https://www.behance.net/gallery/184067975/Cypher-logo-brand-Identity
