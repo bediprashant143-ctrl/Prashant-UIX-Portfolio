@@ -29,6 +29,6 @@ Upload the changed `assets` folder to GitHub: **Add file → Upload files → Co
 ---
 **Good to know**
 * The two bottom pictures show on every case-study page. Until you add them, a neat title card is shown in their place.
-* Best sizes: covers and bottom images about 1600 px wide (16:10); profile photos square; Instagram photos square.
+* Best sizes: covers and bottom images about 1600 px wide (16:10); profile photos square; Instagram photos portrait 4:5 (1080 x 1350 px).
 * To remove a picture, delete its file from `assets/images/` (or replace it with another).
 * Nothing showing yet on your computer? Refresh once, or open `index.html?probe`.

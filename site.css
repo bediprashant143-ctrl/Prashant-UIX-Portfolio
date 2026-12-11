@@ -1349,7 +1349,7 @@
 
     .insta-tile img {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 4 / 5;
       object-fit: cover;
       display: block;
     }
@@ -1888,7 +1888,7 @@
     }
 
     /* ---- Instagram snapshots: four tiles ---- */
-    .insta-empty { aspect-ratio: 1 / 1; display: flex; }
+    .insta-empty { aspect-ratio: 4 / 5; display: flex; }
     .insta-empty:hover { transform: none; }
     .insta-ph, .insta-add {
       flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.55rem;

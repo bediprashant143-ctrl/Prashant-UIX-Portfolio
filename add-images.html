@@ -129,7 +129,7 @@ GROUPS.push({title:"Your photos",note:"Small pictures used around the site.",ope
   {slot:"profile/avatar",name:"Top-bar photo",hint:"Square · small round picture in the menu",ar:"1/1",max:600},
   {slot:"profile/portrait",name:"About page portrait",hint:"Tall (4:5) · shown on the About page",ar:"4/5",max:1400},
   {slot:"profile/instagram-avatar",name:"Instagram profile picture",hint:"Square · beside “Design snapshots”",ar:"1/1",max:600}]});
-GROUPS.push({title:"Design snapshots (Instagram section)",note:"Up to four square photos. Only the ones you add are shown.",open:true,slots:[1,2,3,4].map(function(n){return{slot:"photography/snap-"+n,name:"Snapshot "+n,hint:"Square",ar:"1/1",max:1200}})});
+GROUPS.push({title:"Design snapshots (Instagram section)",note:"Up to four portrait 4:5 photos. Only the ones you add are shown.",open:true,slots:[1,2,3,4].map(function(n){return{slot:"photography/snap-"+n,name:"Snapshot "+n,hint:"Portrait 4:5",ar:"4/5",max:1350}})});
 GROUPS.push({title:"Book Locator",note:"The picture of the app screens.",open:false,slots:[{slot:"book-locator/cover",name:"App screens",hint:"Wide (16:10)",ar:"16/10",max:1800}]});
 projects().forEach(function(p,i){
   var b="case-studies/"+p.slug+"/";

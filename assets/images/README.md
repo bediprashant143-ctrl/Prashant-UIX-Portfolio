@@ -16,7 +16,7 @@ assets/images/
 ├─ book-locator/
 │   └─ cover.webp              Book Locator section image (16:10). Until you add it, an on-page illustration is shown.
 ├─ photography/
-│   └─ snap-1 … snap-4 .webp   “Design snapshots” tiles (square). Only tiles you add are shown.
+│   └─ snap-1 … snap-4 .webp   “Design snapshots” tiles (portrait 4:5). Only tiles you add are shown.
 └─ case-studies/
     └─ <project-name>/         one folder per Behance project (name = last part of its Behance link, lowercase)
         ├─ cover.webp          card thumbnail (16:10, ~1200px wide)
