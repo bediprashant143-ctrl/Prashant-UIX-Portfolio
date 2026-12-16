@@ -1831,6 +1831,27 @@
     .form-field .bad { border-color: #ff8a65 !important; }
     .form-field select { width: 100%; font: inherit; color: var(--text-primary); background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; }
 
+    /* Contact form: sending readout + success panel */
+    .btn.tx-busy { font-family: var(--font-mono); letter-spacing: 0.04em; cursor: progress; }
+    .tx-shake { animation: txShake 0.38s ease; }
+    @keyframes txShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .tx-panel { animation: txIn 0.45s ease both; }
+    @keyframes txIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .tx-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+    .tx-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--status-live); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: txPulse 1.6s infinite; }
+    @keyframes txPulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); } 70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+    .tx-sky { font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.15; color: var(--accent); background: #09090b; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 0.8rem; margin: 0 0 1.2rem; overflow: hidden; white-space: pre; min-height: 9.2em; }
+    .tx-sky.landed { color: var(--status-live); }
+    .tx-title { font-family: var(--font-display); font-size: 1.45rem; line-height: 1.25; margin: 0 0 0.4rem; outline: none; }
+    .tx-sub { color: var(--text-secondary); margin: 0 0 1.2rem; }
+    .tx-log { display: grid; gap: 0; margin: 0 0 1.4rem; border-top: 1px solid var(--border-hairline); }
+    .tx-log div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border-hairline); }
+    .tx-log dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--text-secondary); }
+    .tx-log dd { margin: 0; font-size: 0.9rem; text-align: right; word-break: break-all; }
+    .tx-log dd.ok { color: var(--status-live); font-family: var(--font-mono); font-size: 0.78rem; }
+    .tx-again { width: 100%; }
+    body.reduced-motion .tx-panel, body.reduced-motion .tx-dot { animation: none; }
+
     /* Book Locator prototype access request */
     .bl-request { margin-top: 1.25rem; padding: 1.1rem 1.15rem 0.9rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface-elevated); max-width: 56ch; }
     .bl-request-lead { font-size: 0.92rem; color: var(--text-secondary); margin: 0 0 0.9rem; }

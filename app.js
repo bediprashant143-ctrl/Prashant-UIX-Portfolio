@@ -697,26 +697,70 @@
     return j;
   }
 
-  /* contact form → sent from the page through FormSubmit (same inbox as the Book Locator requests); email app only if that fails */
+  /* contact form → sent from the page. Sending plays a small terminal "transmission"; success swaps the form for a
+     flight panel (an ASCII paper plane crosses the card), with a summary and a "send another" button. */
   (function () {
-    const f = $("#contact-form"), note = $("#form-note"), sub = f.querySelector('button[type="submit"]');
+    const f = $("#contact-form"), note = $("#form-note"), sub = f.querySelector('button[type="submit"]'), card = f.closest(".contact-card");
     const say = (html, cls) => { note.className = "form-note" + (cls ? " " + cls : ""); note.innerHTML = html; };
+    const label = sub.textContent;
+    const panel = document.createElement("div"); panel.className = "tx-panel"; panel.hidden = true; panel.setAttribute("role", "status"); panel.setAttribute("aria-live", "polite"); card.appendChild(panel);
+    const still = () => !comfort.motion;
+    let timer = 0;
+    const steps = ["PACKING MESSAGE", "OPENING CHANNEL", "TRANSMITTING", "AWAITING ACK"];
+    function sending() {           // the button becomes a live progress readout while the request is out
+      let i = 0, k = 0; sub.classList.add("tx-busy");
+      const draw = () => { const n = Math.min(10, k); sub.textContent = "> " + steps[Math.min(steps.length - 1, Math.floor(k / 3))] + " [" + "▮".repeat(n) + "▯".repeat(10 - n) + "]"; };
+      draw(); if (still()) return;
+      timer = setInterval(() => { k = Math.min(k + 1, 11); i++; draw(); }, 140);
+    }
+    function idle() { clearInterval(timer); sub.classList.remove("tx-busy"); sub.textContent = label; }
+    function flight(el) {          // a paper plane made of characters flies across, leaving a dotted trail
+      const W = 44, H = 7, plane = ["  __", " \\  `-._", "  >-===>", " /  ,-'", "  ‾‾"];
+      if (still()) { el.textContent = "        " + plane.join("\n        "); return; }
+      let x = -10, t0 = performance.now();
+      (function step(now) {
+        if (panel.hidden) return;
+        x = -10 + ((now - t0) / 1000) * 26; const y = Math.round(3 + Math.sin(x / 6) * 1.2);
+        const g = Array.from({ length: H }, () => Array(W).fill(" "));
+        for (let tx = Math.max(0, Math.floor(x) - 24); tx < Math.floor(x); tx += 2) { const ty = Math.round(3 + Math.sin(tx / 6) * 1.2) + 1; if (ty >= 0 && ty < H && tx < W) g[ty][tx] = "·"; }
+        plane.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const gx = Math.floor(x) + c, gy = y - 2 + r; if (gx >= 0 && gx < W && gy >= 0 && gy < H && row[c] !== " ") g[gy][gx] = row[c]; } });
+        el.textContent = g.map((r) => r.join("")).join("\n");
+        if (x < W + 12) requestAnimationFrame(step); else { el.classList.add("landed"); el.textContent = "\n\n\n            ✓  DELIVERED TO INBOX\n\n\n"; }
+      })(t0);
+    }
+    function success(name, email, topic) {
+      const now = new Date(), time = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      panel.innerHTML =
+        '<div class="tx-head"><span class="mono-tag accent">// TRANSMISSION COMPLETE</span><span class="tx-dot" aria-hidden="true"></span></div>' +
+        '<pre class="tx-sky" aria-hidden="true"></pre>' +
+        '<h3 class="tx-title">Thanks, ' + esc(name.split(" ")[0]) + '. Your message is on its way.</h3>' +
+        '<p class="tx-sub">It just landed in my inbox. I usually reply within a day.</p>' +
+        '<dl class="tx-log"><div><dt>TOPIC</dt><dd>' + esc(topic) + '</dd></div><div><dt>REPLY TO</dt><dd>' + esc(email) + '</dd></div><div><dt>SENT</dt><dd>' + time + ' · ' + esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "") + '</dd></div><div><dt>STATUS</dt><dd class="ok">DELIVERED ✓</dd></div></dl>' +
+        '<button type="button" class="btn tx-again">[ SEND ANOTHER MESSAGE ]</button>';
+      f.hidden = true; panel.hidden = false;
+      flight(panel.querySelector(".tx-sky"));
+      panel.querySelector(".tx-again").addEventListener("click", () => { panel.hidden = true; f.hidden = false; say(note.dataset.base || ""); f.elements.name.focus(); });
+      panel.querySelector(".tx-title").setAttribute("tabindex", "-1"); panel.querySelector(".tx-title").focus({ preventScroll: true });
+    }
+    note.dataset.base = note.textContent;
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       let ok = true;
       ["name", "email", "message"].forEach((n) => { const el = f.elements[n]; const bad = !el.value.trim() || (n === "email" && !/^\S+@\S+\.\S+$/.test(el.value.trim())); el.classList.toggle("bad", bad); if (bad) ok = false; });
-      if (!ok) { say("Please fill in your name, a valid email and a short message.", "err"); return; }
+      if (!ok) { say("Please fill in your name, a valid email and a short message.", "err"); f.classList.remove("tx-shake"); void f.offsetWidth; if (!still()) f.classList.add("tx-shake"); return; }
       if (f.elements._honey && f.elements._honey.value) return;     // a bot filled the hidden field
       const name = f.elements.name.value.trim(), email = f.elements.email.value.trim(), topic = f.elements.topic.value, msg = f.elements.message.value.trim();
       const subject = "[Portfolio] " + topic + ": " + name;
-      sub.disabled = true; say("Sending your message…");
+      sub.disabled = true; say("Hold on, sending…"); sending();
+      const minWait = new Promise((r) => setTimeout(r, still() ? 0 : 1300));   // long enough to enjoy the readout
       try {
-        await sendForm({ subject: subject, name: name, email: email, topic: topic, message: msg });
-        f.reset();
-        say("Thanks, " + esc(name) + "! Your message was sent. I’ll reply to <b>" + esc(email) + "</b> soon.", "ok");
+        await Promise.all([sendForm({ subject: subject, name: name, email: email, topic: topic, message: msg }), minWait]);
+        idle(); f.reset(); say(note.dataset.base);
+        success(name, email, topic);
       } catch (err) {
+        idle();
         const body = msg + "\n\nFrom " + name + " (" + email + ")";
-        say('Couldn’t send that from the page. <a href="mailto:' + INFO.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) + '">Send it from your email app instead →</a>', "err");
+        say('Signal lost, the message didn’t go through. Try again, or <a href="mailto:' + INFO.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) + '">send it from your email app →</a>', "err");
       } finally { sub.disabled = false; }
     });
     f.addEventListener("input", (e) => e.target.classList && e.target.classList.remove("bad"));
