@@ -234,7 +234,7 @@
             <div class="ascii-viewport ascii-classic">
               <div class="ascii-header">
                 <span class="mono-tag" id="heroTag">// ASCII.RENDER_01</span>
-                <span class="mono-bracket">REAL-TIME RENDER</span>
+                <span class="hero-cam-controls"><button type="button" class="hero-cam-btn" id="heroCamBtn" aria-pressed="false" title="Optional: the field follows your face and movement using your camera. It runs on your device and nothing is recorded or uploaded." hidden>○ CAMERA MODE</button><span class="mono-bracket">REAL-TIME RENDER</span></span>
               </div>
               <div class="ascii-canvas-wrap" id="asciiViewportBox" title="Move cursor across field to perturb wave">
                 <canvas id="asciiPortrait" role="img" aria-label="Animated 3D point-cloud scan of a human skull and spine" hidden></canvas>
@@ -364,9 +364,21 @@
                   <ul><li>Create and update inventory</li><li>Reach students nearby</li><li>Increase sales</li></ul></div>
               </div>
               <div class="work-actions">
-                <a class="btn btn-primary" id="blPrototypeLink" href="https://aistudio.google.com/apps/d1a19cf7-0a23-48e4-9f85-7cb6be6f8950" target="_blank" rel="noopener noreferrer">[ OPEN THE PROTOTYPE ]</a>
+                <button type="button" class="btn btn-primary" id="blRequestBtn" aria-expanded="false" aria-controls="blRequestForm">[ REQUEST PROTOTYPE ACCESS ]</button>
                 <a class="btn" href="mailto:bediprashant143@gmail.com?subject=Book%20Locator">TALK ABOUT BOOK LOCATOR</a>
               </div>
+              <form class="bl-request" id="blRequestForm" novalidate hidden>
+                <p class="bl-request-lead">The prototype is private while it’s in progress. Leave your email and I’ll send you the link personally.</p>
+                <div class="form-field">
+                  <label for="blRequestEmail">// YOUR EMAIL</label>
+                  <div class="bl-request-row">
+                    <input id="blRequestEmail" name="email" type="email" placeholder="you@company.com" required autocomplete="email">
+                    <button type="submit" class="btn btn-primary">[ SEND ME THE LINK → ]</button>
+                  </div>
+                  <input type="text" name="_honey" class="bl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </div>
+                <p class="form-note" id="blRequestNote" role="status" aria-live="polite">Your email is only used to send you the prototype link.</p>
+              </form>
             </div>
 
             <div class="work-media-frame" id="blFrame" data-frame="book-locator/cover" style="cursor:default;">
@@ -664,6 +676,7 @@
   <script src="behance-feed.js"></script>
   <script src="assets/images/manifest.js"></script>
   <script src="case-studies.js"></script>
+  <script src="camera-fx.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

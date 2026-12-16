@@ -15,7 +15,10 @@ const INFO = {
   linkedin:    "https://www.linkedin.com/in/prashant-kumar-028828169/",
   instagram:   "https://www.instagram.com/shots.by.prashant",
   instaHandle: "@shots.by.prashant",
-  bookLocator: "https://aistudio.google.com/apps/d1a19cf7-0a23-48e4-9f85-7cb6be6f8950",
+  /* Book Locator "request access" form: requests are emailed to you through FormSubmit (formsubmit.co, free, no account).
+     The very first request sends you an activation email — click it once and every request after that arrives in your inbox.
+     After activating, you can replace your address below with the random alias FormSubmit gives you, to keep it out of the code. */
+  bookLocatorRequestTo: "bediprashant143@gmail.com",
   defaultRole: "UIX Designer"
 };
 

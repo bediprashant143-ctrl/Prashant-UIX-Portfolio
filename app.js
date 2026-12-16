@@ -554,6 +554,7 @@
     const sw = $("#" + ids[0]);
     sw.classList.toggle("on", comfort[key]); sw.setAttribute("aria-checked", String(comfort[key]));
     $("#" + ids[1]).textContent = comfort[key] ? "On" : "Off";
+    if (key === "motion" && !comfort.motion && window.HeroCam && HeroCam.active && CAM.off) CAM.off();
     if (key === "motion") { document.body.classList.toggle("reduced-motion", !comfort.motion); drawPortrait(performance.now(), !comfort.motion); }
     if (key === "nav") document.body.classList.toggle("hide-live-status", !comfort.nav);
     if (key === "pointer") document.body.classList.toggle("large-pointer-active", comfort.pointer);
@@ -1086,6 +1087,96 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- Camera mode HUD (face tracking box over the ASCII field) ---------- */
+  const CAM = { buf: null, hud: null };
+  function drawCamHud(pre, cam) {
+    const hud = CAM.hud; if (!hud) return;
+    const wrap = hud.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    if (hud.width !== Math.round(W * dpr) || hud.height !== Math.round(H * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); }
+    const ctx = hud.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (!cam) return;
+    const f = cam.map(window.HeroCam.face); if (!f) return;
+    const ox = pre.offsetLeft, oy = pre.offsetTop, pw = pre.clientWidth, ph = pre.clientHeight;
+    const pad = 0.18, x = ox + (f.x - f.w * pad) * pw, y = oy + (f.y - f.h * pad * 1.4) * ph, w = f.w * (1 + pad * 2) * pw, h = f.h * (1 + pad * 2.4) * ph, c = Math.min(w, h) * 0.22;
+    const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f06430";
+    ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.beginPath();
+    [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([px, py, sx, sy]) => { ctx.moveTo(px, py + c * sy); ctx.lineTo(px, py); ctx.lineTo(px + c * sx, py); });
+    ctx.stroke();
+    ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h / 2 - 6); ctx.lineTo(x + w / 2, y + h / 2 + 6); ctx.moveTo(x + w / 2 - 6, y + h / 2); ctx.lineTo(x + w / 2 + 6, y + h / 2); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.font = "600 10px 'JetBrains Mono', monospace"; ctx.textBaseline = "bottom";
+    const label = "SUBJECT_01 · " + Math.round((window.HeroCam.faceScore || 0) * 100) + "%", lw = ctx.measureText(label).width + 10;
+    const ly = Math.max(13, y - 3);
+    ctx.fillStyle = acc; ctx.fillRect(x, ly - 13, lw, 13); ctx.fillStyle = "#0c0c0d"; ctx.fillText(label, x + 5, ly - 1);
+  }
+  /* ---------- Book Locator: request the prototype link by email ---------- */
+  function initBookLocatorRequest() {
+    const btn = $("#blRequestBtn"), form = $("#blRequestForm"), input = $("#blRequestEmail"), note = $("#blRequestNote");
+    if (!btn || !form) return;
+    const to = (typeof INFO !== "undefined" && INFO.bookLocatorRequestTo) || "bediprashant143@gmail.com";
+    const owner = (typeof INFO !== "undefined" && INFO.email) || "bediprashant143@gmail.com";
+    btn.addEventListener("click", () => {
+      const open = form.hidden; form.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+      if (open) setTimeout(() => input.focus(), 30);
+    });
+    const say = (html, cls) => { note.className = "form-note" + (cls ? " " + cls : ""); note.innerHTML = html; };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = input.value.trim(), sub = form.querySelector('button[type="submit"]');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { input.classList.add("bad"); say("Please enter a valid email address.", "err"); input.focus(); return; }
+      input.classList.remove("bad");
+      if (form.elements._honey.value) return;          // a bot filled the hidden field
+      sub.disabled = true; say("Sending your request…");
+      const mailto = "mailto:" + owner + "?subject=" + encodeURIComponent("Book Locator prototype access") + "&body=" + encodeURIComponent("Hi Prashant, please send the Book Locator prototype link to " + email + ".");
+      try {
+        const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email: email, request: "Book Locator prototype access", page: location.href, _subject: "Book Locator — prototype access request from " + email, _template: "table", _captcha: "false", _replyto: email })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed");
+        form.classList.add("sent");
+        say("Thanks! Your request is in. I’ll send the prototype link to <b>" + esc(email) + "</b> soon.", "ok");
+      } catch (err) {
+        say('Couldn’t send that automatically. <a href="' + mailto + '">Email me your request instead →</a>', "err");
+      } finally { sub.disabled = false; }
+    });
+  }
+
+  function initCamMode() {
+    const btn = $("#heroCamBtn"), wrap = $("#asciiViewportBox"), pre = $("#asciiRenderPre");
+    if (!btn || !wrap || !pre || !window.HeroCam) return;
+    if (!HeroCam.supported || pre.hidden) { btn.hidden = true; return; }
+    btn.hidden = false;
+    const hud = document.createElement("canvas"); hud.className = "hero-cam-hud"; hud.setAttribute("aria-hidden", "true"); wrap.appendChild(hud); CAM.hud = hud;
+    const footL = $("#heroFootL"), footR = $("#heroFootR"), tag = $("#heroTag");
+    const orig = { l: footL.textContent, r: footR.textContent, tag: tag.textContent };
+    const ui = (state) => {
+      btn.classList.toggle("on", state === "on"); btn.setAttribute("aria-pressed", state === "on" ? "true" : "false");
+      btn.textContent = state === "on" ? "◉ CAMERA ON" : state === "wait" ? "◌ STARTING…" : "○ CAMERA MODE";
+      if (state === "on") {
+        tag.textContent = "// SUBJECT.TRACK_01";
+        footL.textContent = HeroCam.mode === "ai" ? "AI: ON-DEVICE FACE + BODY TRACKING" : "MODE: ON-DEVICE MOTION TRACKING";
+        footR.textContent = "NOTHING RECORDED OR UPLOADED";
+      } else { tag.textContent = orig.tag; footL.textContent = orig.l; footR.textContent = orig.r; }
+    };
+    const on = async (auto) => {
+      if (!comfort.motion) { if (!auto) toast("Turn Motion on in Accessibility to use camera mode"); return; }
+      ui("wait");
+      try { await HeroCam.start(); ui("on"); if (!auto) toast(HeroCam.mode === "ai" ? "Camera mode on — tracked on your device, nothing is uploaded" : "Camera mode on (motion only) — nothing is uploaded"); }
+      catch (e) { HeroCam.stop(false); ui("off"); if (!auto) toast(e && e.name === "NotAllowedError" ? "Camera permission was blocked — showing the standard field" : "No camera available — showing the standard field"); }
+    };
+    CAM.off = () => { HeroCam.stop(); ui("off"); drawCamHud(pre, null); };
+    /* the camera only runs while the home page is showing; it comes back on its own when the visitor returns */
+    window.addEventListener("hashchange", () => setTimeout(() => {
+      const home = document.body.classList.contains("on-overview");
+      if (!home && HeroCam.active) { HeroCam.stop(false); CAM.resume = true; ui("off"); }
+      else if (home && CAM.resume) { CAM.resume = false; on(true); }
+    }, 350));
+    btn.addEventListener("click", () => { if (HeroCam.active) { HeroCam.stop(); ui("off"); drawCamHud(pre, null); } else if (!HeroCam.starting) on(false); });
+    HeroCam.shouldAutoStart().then((yes) => { if (yes) on(true); });
+  }
+
   /* ASCII hero: the character grid is computed from the box, so the wave always fills it with the same margin on every side */
   const ASC = { w: 0, h: 0, cols: 48, rows: 24, cw: 0 };
   function fitAscii(pre) {
@@ -1114,12 +1205,27 @@
     const chars = ".:-=+*#%@";
     if (pre && !pre.hidden) {
       const g = fitAscii(pre), cols = g.cols, rows = g.rows; let out = "";
-      for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5; for (let x = 0; x < cols; x++) {
-        const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (mx - 0.5) * 0.65, dy = ny - (my - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
-        const w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
-        out += chars[Math.floor(Math.max(0, Math.min(1, (w + 1.65) / 3.3)) * (chars.length - 1))];
+      const cam = window.HeroCam && HeroCam.active ? (CAM.buf = HeroCam.sample(cols, rows, pre.clientWidth, pre.clientHeight, CAM.buf)) : null;
+      let cx = mx, cy = my;
+      if (cam) { const f = cam.map(HeroCam.face); if (f) { cx = f.x + f.w / 2; cy = f.y + f.h / 2; } }   // the ripple follows the visitor's face
+      for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5;
+        const shift = cam ? Math.round(Math.sin(y * 0.9 + t * 3.1) * 1.2 + (Math.random() < 0.05 ? (Math.random() - 0.5) * 6 : 0)) : 0;   // glitchy row offsets distort the silhouette
+        for (let x = 0; x < cols; x++) {
+        const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (cx - 0.5) * 0.65, dy = ny - (cy - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
+        let w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
+        let v = Math.max(0, Math.min(1, (w + 1.65) / 3.3));
+        if (cam) {
+          const sx = Math.max(0, Math.min(cols - 1, x + shift)), k = y * cols + sx;
+          const p = cam.p[k], m = cam.m[k];
+          v = v * 0.3;                                                   // dim the field so the figure reads
+          if (p > 0.5) v = 0.5 + 0.28 * (0.5 + 0.5 * Math.sin(x * 0.7 - y * 0.45 + t * 2.6)) + (Math.random() < 0.06 ? -0.35 : 0);
+          else if (p > 0.25) v = Math.max(v, 0.38);                      // soft outline
+          if (m > 0.18) v = Math.max(v, 0.72 + m * 0.28);               // movement flares to the densest characters
+        }
+        out += chars[Math.floor(Math.max(0, Math.min(1, v)) * (chars.length - 1))];
       } out += "\n"; }
       pre.textContent = out;
+      drawCamHud(pre, cam);
     }
     if (bg) {
       const bgc = "  · . : + ", cols = Math.max(96, Math.ceil(innerWidth / 11)), rows = Math.max(42, Math.ceil(innerHeight / 20)); let o = "";
@@ -1196,6 +1302,8 @@
     hydrateStatic();
     initFx();
     initPortrait();
+    initCamMode();
+    initBookLocatorRequest();
     clocks(); setInterval(clocks, 1000);
     window.addEventListener("hashchange", () => route());
     window.addEventListener("scroll", updateScrollEffects, { passive: true });
