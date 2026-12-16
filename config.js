@@ -18,7 +18,7 @@ const INFO = {
   /* Contact form + Book Locator "request access" form are emailed to you from the page.
      Paste your Web3Forms access key here (free: web3forms.com → enter your email → the key arrives by email).
      Left empty, the forms fall back to FormSubmit, which only delivers after you click its one-time activation email. */
-  web3formsKey: "",
+  web3formsKey: "c703cc7b-612e-473f-80d8-1023bd80ad04",
   bookLocatorRequestTo: "bediprashant143@gmail.com",
   defaultRole: "UIX Designer"
 };
