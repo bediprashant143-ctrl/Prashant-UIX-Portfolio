@@ -33,7 +33,15 @@
   };
 
   let CONN = null;
-  const USE_FACE = false;   // true = also load face landmarks (face-scan style); the mirror style only needs the silhouette
+  const USE_FACE = true;    // face landmarks add shading detail (eyes, brows, nose, lips) to the face in the ASCII mirror
+  /* MediaPipe face-mesh point indices */
+  const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+  const EYE_L = [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466];
+  const EYE_R = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
+  const BROW_L = [300, 293, 334, 296, 336], BROW_R = [70, 63, 105, 66, 107];
+  const LIPS_O = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185];
+  const LIPS_I = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191];
+  const NOSE_SIDE = [168, 197, 5, 98], NOSTRILS = [98, 2, 327];
   const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
 
   async function loadAI() {
@@ -166,14 +174,14 @@
     if (!S.mask || !S.video || !S.video.videoWidth) return null;
     const vw = S.video.videoWidth, vh = S.video.videoHeight, sc0 = Math.max(boxW / vw, boxH / vh);
     let tz = 1, tcx = 0.5, tcy = 0.5;
-    if (S.faceBox) { const fb = S.faceBox; tz = Math.max(1, Math.min(2.6, (0.42 * boxH) / (fb.h * vh * sc0))); tcx = fb.x + fb.w / 2; tcy = fb.y + fb.h * 0.62; }
+    if (S.faceBox) { const fb = S.faceBox; tz = Math.max(1, Math.min(1.8, (0.3 * boxH) / (fb.h * vh * sc0))); tcx = fb.x + fb.w / 2; tcy = fb.y + fb.h * 1.05; }   // frame head and shoulders
     if (!S.view) S.view = { z: tz, cx: tcx, cy: tcy };
     const V = S.view; V.z += (tz - V.z) * 0.08; V.cx += (tcx - V.cx) * 0.12; V.cy += (tcy - V.cy) * 0.12;
     const sc = sc0 * V.z, hx = boxW / 2 / sc / vw, hy = boxH / 2 / sc / vh;   // half the visible area, in video units
     const cx = Math.max(hx, Math.min(1 - hx, V.cx)), cy = Math.max(hy, Math.min(1 - hy, V.cy));
     const toX = (u) => (u - cx) * vw * sc + boxW / 2, toY = (v) => (v - cy) * vh * sc + boxH / 2;
     const n = cols * rows;
-    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n), l: new Float32Array(n) };
+    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n), l: new Float32Array(n), z: new Float32Array(n), s: new Float32Array(n) };
     lumaGrid(out.l, cols, rows, boxW, boxH, cx, cy, sc);
     for (let y = 0; y < rows; y++) {
       const fy = cy + (((y + 0.5) * boxH / rows) - boxH / 2) / (vh * sc), my = Math.min(S.mh - 1, Math.max(0, Math.floor(fy * S.mh)));
@@ -184,9 +192,33 @@
         out.m[i] = S.mode === "ai" ? S.motion[k] : S.mask[k];
       }
     }
+    out.hasFace = faceShade(out.z, out.s, cols, rows, boxW, boxH, toX, toY);
     S.toX = toX; S.toY = toY; S.zs = vw * sc;                       // remembered for the face scan, drawn every animation frame
     out.map = (b) => b && { x: toX(b.x) / boxW, y: toY(b.y) / boxH, w: (b.w * vw * sc) / boxW, h: (b.h * vh * sc) / boxH };
     return out;
+  }
+
+  /* Face detail from the landmarks: z = inside the face (0..1), s = shadow strength (0..1) at eyes, brows, nose and lips */
+  function faceShade(Z, Sh, cols, rows, boxW, boxH, toX, toY) {
+    Z.fill(0); Sh.fill(0);
+    const L = S.lm; if (!L) return false;
+    const mk = (key) => { if (!S[key]) { const c = document.createElement("canvas"); S[key] = [c, c.getContext("2d", { willReadFrequently: true })]; } const [c, x] = S[key]; if (c.width !== cols || c.height !== rows) { c.width = cols; c.height = rows; } x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cols, rows); x.setTransform(cols / boxW, 0, 0, rows / boxH, 0, 0); return x; };
+    const P = (i) => [toX(L[i * 2]), toY(L[i * 2 + 1])];
+    const path = (c, idx, close) => { c.beginPath(); idx.forEach((i, j) => { const q = P(i); j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); if (close) c.closePath(); };
+    const cw = boxW / cols, chh = boxH / rows, lw = Math.max(cw, chh);
+    const a = mk("_za"); a.fillStyle = "#fff"; path(a, OVAL, true); a.fill();
+    const b = mk("_sh"); b.lineCap = b.lineJoin = "round";
+    const sh = (al, fn) => { b.globalAlpha = al; b.fillStyle = b.strokeStyle = "#fff"; fn(); };
+    sh(0.35, () => { b.lineWidth = lw * 1.6; path(b, OVAL, true); b.stroke(); });                              // jaw and temple shade
+    sh(0.95, () => { b.lineWidth = lw * 1.1; [EYE_L, EYE_R].forEach((e) => { path(b, e, true); b.fill(); b.stroke(); }); });   // eyes
+    sh(0.9, () => { b.lineWidth = lw * 1.2; [BROW_L, BROW_R].forEach((e) => { path(b, e); b.stroke(); }); });   // brows
+    sh(0.5, () => { b.lineWidth = lw * 1.1; path(b, NOSE_SIDE); b.stroke(); });                                 // side of the nose
+    sh(0.9, () => { b.lineWidth = lw * 0.9; path(b, NOSTRILS); b.stroke(); });                                  // nostrils
+    sh(0.6, () => { b.lineWidth = lw * 0.8; path(b, LIPS_O, true); b.fill(); b.stroke(); });                    // lips
+    sh(1, () => { path(b, LIPS_I, true); b.fill(); });                                                           // mouth opening
+    const za = S._za[1].getImageData(0, 0, cols, rows).data, sd = S._sh[1].getImageData(0, 0, cols, rows).data;
+    for (let i = 0, n = cols * rows; i < n; i++) { Z[i] = za[i * 4 + 3] / 255; Sh[i] = sd[i * 4 + 3] / 255; }
+    return true;
   }
 
   /* Light and shade of the camera view, squeezed down to one value per character (about 60 x 50 for the whole box).

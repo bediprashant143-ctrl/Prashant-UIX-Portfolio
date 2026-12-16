@@ -1104,7 +1104,7 @@
      comes from its shadow (eye sockets, under the nose, lips) and never from the camera picture. The body is the
      silhouette, shaded the same way. Smiling warms the pixels, opening the mouth sprays pixels, blinking glitches. */
   const CAM_STYLE = "mirror";   // "mirror" = the whole visitor in ASCII; "scan" = shaded face pixels (needs USE_FACE in camera-fx.js)
-  const CAM = { buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, pbuf: null, off2: null };
+  const CAM = { flo: 0, fhi: 1, buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, pbuf: null, off2: null };
   function drawCamHud(pre) {
     const hud = CAM.hud; if (!hud) return;
     if (CAM_STYLE !== "scan") { if (hud.width) { hud.getContext("2d").clearRect(0, 0, hud.width, hud.height); } return; }
@@ -1251,7 +1251,7 @@
     if (!w || !h) return ASC;
     if (w === ASC.w && h === ASC.h && cam === ASC.cam) return ASC;
     ASC.w = w; ASC.h = h; ASC.cam = cam;
-    const fs = cam ? (w < 380 ? 8 : 9) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
+    const fs = cam ? (w < 380 ? 7 : 8) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
     pre.style.fontSize = fs + "px"; pre.style.letterSpacing = "0px"; pre.style.lineHeight = Math.round(fs * 1.1) + "px";
     const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; probe.textContent = "M".repeat(40); pre.appendChild(probe);
     const cw = probe.getBoundingClientRect().width / 40; probe.remove();
@@ -1279,6 +1279,10 @@
         const hist = new Uint16Array(32); let cnt = 0;
         for (let i = 0; i < cam.p.length; i++) if (cam.p[i] > 0.3) { hist[Math.min(31, Math.floor(cam.l[i] * 32))]++; cnt++; }
         if (cnt > 20) { let acc = 0, lo = -1, hi = 31; for (let b = 0; b < 32; b++) { acc += hist[b]; if (lo < 0 && acc > cnt * 0.04) lo = b; if (acc >= cnt * 0.97) { hi = b; break; } } llo = Math.max(0, lo) / 32; lhi = Math.max(llo + 0.08, (hi + 1) / 32); }
+        if (cam.hasFace) {   // the face gets its own contrast so its light and shade show more detail
+          let fl = 1, fh = 0; for (let i = 0; i < cam.z.length; i++) if (cam.z[i] > 0.5) { const l = cam.l[i]; if (l < fl) fl = l; if (l > fh) fh = l; }
+          CAM.flo = fl; CAM.fhi = Math.max(fl + 0.1, fh);
+        }
       }
       if (cam) { const f = cam.map(HeroCam.face); if (f) { cx = f.x + f.w / 2; cy = f.y + f.h / 2; } }   // the ripple follows the visitor's face
       for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5;
@@ -1294,6 +1298,12 @@
           v = v * 0.24;                                                  // the wave field keeps running behind the visitor
           if (p > 0.3) {                                                 // the visitor: their light and shade, as characters, rippled by the wave
             v = 0.34 + Math.pow(l, 0.85) * 0.62 + 0.06 * Math.sin(x * 0.5 + y * 0.2 - t * 3);   // never darker than the field, so the whole figure reads
+            const fz = cam.z[k];
+            if (fz > 0) {                                                // face: local contrast + shadows at eyes, brows, nose and lips
+              const fl = Math.max(0, Math.min(1, (cam.l[k] - CAM.flo) / (CAM.fhi - CAM.flo)));
+              const fv = (0.42 + fl * 0.55) * (1 - cam.s[k] * 0.72);
+              v = v + (fv - v) * fz;
+            }
             if (m > 0.5) v = Math.max(v, 0.75 + m * 0.25);               // movement flares to the densest characters
           } else if (p > 0.15) v = Math.max(v, 0.26);                    // soft edge
         }
