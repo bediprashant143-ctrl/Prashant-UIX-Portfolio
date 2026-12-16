@@ -49,6 +49,12 @@
     CONN = { mesh: ix(F.FACE_LANDMARKS_TESSELATION), oval: ix(F.FACE_LANDMARKS_FACE_OVAL), lips: ix(F.FACE_LANDMARKS_LIPS),
       eyes: ix(F.FACE_LANDMARKS_LEFT_EYE).concat(ix(F.FACE_LANDMARKS_RIGHT_EYE)), brows: ix(F.FACE_LANDMARKS_LEFT_EYEBROW).concat(ix(F.FACE_LANDMARKS_RIGHT_EYEBROW)),
       iris: ix(F.FACE_LANDMARKS_LEFT_IRIS).concat(ix(F.FACE_LANDMARKS_RIGHT_IRIS)) };
+    // triangles of the face mesh (every 3 points that are all joined), used to light the face like a 3D surface
+    const adj = new Map(), add = (a, b) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b); };
+    CONN.mesh.forEach(([a, b]) => { add(a, b); add(b, a); });
+    const tri = [];
+    CONN.mesh.forEach(([a, b]) => { const lo = Math.min(a, b), hi = Math.max(a, b); adj.get(lo).forEach((c) => { if (c > hi && adj.get(hi).has(c)) tri.push(lo, hi, c); }); });
+    CONN.tri = new Uint16Array(Array.from(new Set(tri.reduce((acc, v, i) => { if (i % 3 === 2) acc.push([tri[i - 2], tri[i - 1], v].join(",")); return acc; }, []))).join(",").split(",").map(Number));
     return { seg, face };
   }
 

@@ -1099,72 +1099,80 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ---------- Camera mode: the face as a live 3D point-cloud scan ----------
-     Drawn from the 478 face landmarks only (never camera pixels). It turns, blinks, smiles and talks with the visitor:
-     smiling warms it to the accent colour, opening the mouth sprays characters, blinking glitches the scan. */
-  const CAM = { buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, scanY: 0 };
-  const GLYPH = ".:-=+*#%@";
+  /* ---------- Camera mode: the visitor as shaded pixels ----------
+     The face is a 3D surface rebuilt from the 478 face landmarks and lit by a virtual light, so every pixel's brightness
+     comes from its shadow (eye sockets, under the nose, lips) and never from the camera picture. The body is the
+     silhouette, shaded the same way. Smiling warms the pixels, opening the mouth sprays pixels, blinking glitches. */
+  const CAM = { buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, pbuf: null, off2: null };
   function drawCamHud(pre) {
     const hud = CAM.hud; if (!hud) return;
     const wrap = hud.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = wrap.clientWidth, H = wrap.clientHeight;
     if (hud.width !== Math.round(W * dpr) || hud.height !== Math.round(H * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); }
     const ctx = hud.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const sc = window.HeroCam && HeroCam.active ? HeroCam.scene() : null;
-    if (!sc) { CAM.energy *= 0.9; return; }
-    const now = performance.now() / 1000, ox = pre.offsetLeft, oy = pre.offsetTop, P = sc.pts, B = sc.blend;
-    const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f06430";
-    CAM.energy += (Math.min(1, B.smile * 0.9 + B.jaw * 0.8) - CAM.energy) * 0.1;
+    if (!(window.HeroCam && HeroCam.active)) { CAM.energy = 0; CAM.parts.length = 0; return; }
+    const pw = pre.clientWidth, ph = pre.clientHeight, cell = pw < 380 ? 4 : 5, cols = Math.floor(pw / cell), rows = Math.floor(ph / cell);
+    const body = (CAM.pbuf = HeroCam.sample(cols, rows, pw, ph, CAM.pbuf)); if (!body) return;
+    const sc = HeroCam.scene(), now = performance.now() / 1000, B = sc ? sc.blend : { jaw: 0, smile: 0, blink: 0 };
+    CAM.energy += (Math.min(1, B.smile * 1.1) - CAM.energy) * 0.1;
     if (B.blink > 0.55 && now - CAM.lastBlink > 0.4) { CAM.glitch = 1; CAM.lastBlink = now; }
     CAM.glitch *= 0.88;
-    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, pre.clientWidth, pre.clientHeight); ctx.clip(); ctx.translate(ox, oy);
-    // depth range → brightness (nearer = brighter)
-    let z0 = Infinity, z1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < sc.n; i++) { const z = P[i * 3 + 2], y = P[i * 3 + 1]; if (z < z0) z0 = z; if (z > z1) z1 = z; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    const zr = Math.max(1, z1 - z0), fh = y1 - y0;
-    // glitch: a few horizontal slices of the face jump sideways for a moment (blink), always a little wobble
-    const jit = (y) => { const band = Math.sin(y * 0.09 + now * 7) > 0.92 ? 1 : 0; return Math.sin(y * 0.05 + now * 3) * 1.2 + band * (3 + CAM.glitch * 14) * Math.sign(Math.sin(now * 23)); };
-    const X = (i) => P[i * 3] + jit(P[i * 3 + 1]), Y = (i) => P[i * 3 + 1];
-    // 1 · shade the field behind the face so the scan reads on top
-    if (sc.conn.oval.length) { ctx.beginPath(); sc.conn.oval.forEach(([a, b], j) => { j ? ctx.lineTo(X(a), Y(a)) : ctx.moveTo(X(a), Y(a)); }); ctx.closePath(); ctx.fillStyle = "rgba(9,9,11,0.82)"; ctx.fill(); }
-    // 2 · faint wireframe mesh
-    const warm = CAM.energy, line = (pairs, color, wdt, alpha) => { ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = wdt; ctx.beginPath(); for (const [a, b] of pairs) { ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); } ctx.stroke(); };
-    line(sc.conn.mesh, "#e8e2d5", 0.5, 0.09 + warm * 0.08);
-    // 3 · the point cloud as tiny characters; a scan line sweeps down the face and lights up the points it passes
-    CAM.scanY = (now * 0.45) % 1.3; const scanAt = y0 + (CAM.scanY - 0.15) * fh;
-    const fsz = Math.max(6, Math.min(10, fh / 26)); ctx.font = "500 " + fsz + "px 'JetBrains Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let i = 0; i < Math.min(sc.n, 468); i += 1) {
-      const d = (P[i * 3 + 2] - z0) / zr, near = Math.abs(Y(i) - scanAt) < fh * 0.05;
-      const a = 0.25 + d * 0.6 + (near ? 0.4 : 0); if (i % 2 && !near) continue;   // every other point keeps it airy
-      ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = near || (warm > 0.35 && d > 0.55) ? acc : "#e8e2d5";
-      ctx.fillText(GLYPH[Math.min(GLYPH.length - 1, Math.floor(d * GLYPH.length))], X(i), Y(i));
+    // 1 · light the face mesh on a tiny canvas, one pixel per cell
+    let face = null;
+    if (sc && sc.conn.tri && sc.conn.tri.length) {
+      const o = CAM.off2 || (CAM.off2 = document.createElement("canvas")), oc = o.getContext("2d", { willReadFrequently: true });
+      if (o.width !== cols || o.height !== rows) { o.width = cols; o.height = rows; }
+      oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, cols, rows); oc.setTransform(1 / cell, 0, 0, 1 / cell, 0, 0);
+      const P = sc.pts, T = sc.conn.tri, Lx = -0.35, Ly = -0.45, Lz = 0.82;     // light from the upper left, in front
+      const order = [];                                                       // paint far triangles first
+      for (let t = 0; t < T.length; t += 3) order.push([P[T[t] * 3 + 2] + P[T[t + 1] * 3 + 2] + P[T[t + 2] * 3 + 2], t]);
+      order.sort((a, b) => a[0] - b[0]);
+      for (const [, t] of order) {
+        const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
+        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const lit = Math.max(0, nx * Lx + ny * Ly + nz * Lz), v = Math.round(255 * Math.min(1, 0.06 + Math.pow(lit, 1.6) * 0.98));
+        oc.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; oc.beginPath(); oc.moveTo(P[a], P[a + 1]); oc.lineTo(P[b], P[b + 1]); oc.lineTo(P[c], P[c + 1]); oc.closePath(); oc.fill(); oc.strokeStyle = oc.fillStyle; oc.lineWidth = 0.6 * cell; oc.stroke();
+      }
+      const dark = (idx, rr) => { oc.fillStyle = "rgba(0,0,0,0.75)"; idx.forEach((i) => { oc.beginPath(); oc.arc(P[i * 3], P[i * 3 + 1], rr, 0, Math.PI * 2); oc.fill(); }); };
+      if (sc.n >= 478) { const eh = Math.abs(P[145 * 3 + 1] - P[159 * 3 + 1]); dark([468, 473], Math.max(cell * 0.6, eh * 0.55)); }   // pupils sit in shadow
+      face = oc.getImageData(0, 0, cols, rows).data;
     }
-    // 4 · contours: brows, eyes, lips, outline (accent; a soft chromatic double for the "signal" look)
-    [[2, -1, 0.35], [0, 0, 0.95]].forEach(([dx, dy, al]) => {
-      ctx.save(); ctx.translate(dx, dy);
-      line(sc.conn.oval, acc, 1.1, al * (0.6 + warm * 0.4));
-      line(sc.conn.brows, "#f4f1ea", 1.3, al);
-      line(sc.conn.eyes, "#f4f1ea", 1.1, al * (1 - B.blink * 0.7));
-      line(sc.conn.lips, warm > 0.3 ? acc : "#f4f1ea", 1.2, al);
-      ctx.restore();
-    });
-    if (sc.n >= 478 && B.blink < 0.5) { ctx.globalAlpha = 1; ctx.fillStyle = acc; [468, 473].forEach((i) => { ctx.beginPath(); ctx.arc(X(i), Y(i), Math.max(1.6, fh / 70), 0, Math.PI * 2); ctx.fill(); }); }
-    // 5 · open mouth → characters spray out; big smile → sparks off the cheeks
-    const mouth = [(X(13) + X(14)) / 2, (Y(13) + Y(14)) / 2];
-    if (B.jaw > 0.3 && CAM.parts.length < 160) for (let k = 0; k < 1 + B.jaw * 4; k++) { const an = Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 1 + Math.random() * 3 * B.jaw; CAM.parts.push({ x: mouth[0], y: mouth[1], vx: Math.cos(an) * sp * (Math.random() < 0.5 ? -1 : 1), vy: Math.sin(an) * sp * 0.6, life: 1, g: GLYPH[2 + Math.floor(Math.random() * 7)] }); }
-    if (B.smile > 0.45 && CAM.parts.length < 160 && Math.random() < B.smile) [234, 454].forEach((i) => CAM.parts.push({ x: X(i), y: Y(i), vx: (i === 234 ? -1 : 1) * (0.6 + Math.random()), vy: -0.5 - Math.random(), life: 1, g: Math.random() < 0.5 ? "+" : "*" }));
-    ctx.font = "600 " + (fsz + 2) + "px 'JetBrains Mono', monospace"; ctx.fillStyle = acc;
-    CAM.parts = CAM.parts.filter((q) => { q.x += q.vx; q.y += q.vy; q.vy += 0.04; q.life -= 0.022; if (q.life <= 0) return false; ctx.globalAlpha = q.life; ctx.fillText(q.g, q.x, q.y); return true; });
-    // 6 · tracking corners + label + live expression meters
-    const fx0 = Math.min(X(234), X(454)), fx1 = Math.max(X(234), X(454)), m = fh * 0.12, bx = fx0 - m, by = y0 - m, bw = fx1 - fx0 + m * 2, bh = fh + m * 2, c = Math.min(bw, bh) * 0.14;
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.beginPath();
-    [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].forEach(([px, py, sx, sy]) => { ctx.moveTo(px, py + c * sy); ctx.lineTo(px, py); ctx.lineTo(px + c * sx, py); }); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.font = "600 10px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-    const label = warm > 0.45 ? "SUBJECT_01 · HAPPY :)" : B.jaw > 0.3 ? "SUBJECT_01 · TALKING" : "SUBJECT_01 · LOCKED", lw = ctx.measureText(label).width + 10, ly = Math.max(13, by - 3);
-    ctx.fillStyle = acc; ctx.fillRect(bx, ly - 13, lw, 13); ctx.fillStyle = "#0c0c0d"; ctx.fillText(label, bx + 5, ly - 1);
-    const meter = (name, v, row) => { const yy = pre.clientHeight - 10 - row * 13; ctx.fillStyle = "rgba(9,9,11,0.75)"; ctx.fillRect(4, yy - 10, 142, 12); ctx.fillStyle = "#a39e93"; ctx.font = "500 9px 'JetBrains Mono', monospace"; ctx.fillText(name, 8, yy + 1); let bar = ""; for (let k = 0; k < 8; k++) bar += k < Math.round(v * 8) ? "▮" : "▯"; ctx.fillStyle = v > 0.4 ? acc : "#e8e2d5"; ctx.fillText(bar, 54, yy + 1); };
-    meter("SMILE", Math.min(1, B.smile * 1.2), 2); meter("MOUTH", Math.min(1, B.jaw * 1.5), 1); meter("BLINK", B.blink, 0);
-    ctx.restore(); ctx.globalAlpha = 1;
+    // 2 · draw every cell as a square pixel whose brightness is its shade
+    const warm = CAM.energy, ox = pre.offsetLeft, oy = pre.offsetTop;
+    const r0 = 232, g0 = 226, b0 = 213, r1 = 240, g1 = 100, b1 = 48;                 // off-white → accent when smiling
+    const glitchRow = CAM.glitch > 0.05 ? Math.floor((now * 37) % rows) : -99;
+    for (let y = 0; y < rows; y++) {
+      const shift = Math.abs(y - glitchRow) < 3 ? Math.round((Math.random() - 0.5) * 8 * CAM.glitch) : 0;
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x, sx = x - shift; if (sx < 0 || sx >= cols) continue;
+        const si = y * cols + sx; let v = 0;
+        const fa = face ? face[si * 4 + 3] : 0;
+        if (fa > 60) v = (face[si * 4] / 255) * (fa / 255);
+        else { const p = body.p[si]; if (p > 0.3) v = 0.07 + 0.16 * p * (1 - Math.abs(y / rows - 0.6) * 0.6) + (body.m[si] > 0.45 ? 0.15 * body.m[si] : 0); }
+        if (v < 0.04) continue;
+        const k = Math.min(1, warm * v * 1.4);
+        ctx.fillStyle = "rgb(" + Math.round((r0 + (r1 - r0) * k) * v) + "," + Math.round((g0 + (g1 - g0) * k) * v) + "," + Math.round((b0 + (b1 - b0) * k) * v) + ")";
+        ctx.fillRect(ox + x * cell, oy + y * cell, cell - 1, cell - 1);
+      }
+    }
+    // 3 · open mouth → pixels spray out; smile → pixels float up off the cheeks
+    if (sc) {
+      const P = sc.pts, mouth = [(P[13 * 3] + P[14 * 3]) / 2, (P[13 * 3 + 1] + P[14 * 3 + 1]) / 2];
+      if (B.jaw > 0.3 && CAM.parts.length < 160) for (let k = 0; k < 1 + B.jaw * 4; k++) { const an = Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 1 + Math.random() * 3 * B.jaw; CAM.parts.push({ x: mouth[0], y: mouth[1], vx: Math.cos(an) * sp * (Math.random() < 0.5 ? -1 : 1), vy: Math.sin(an) * sp * 0.6, life: 1 }); }
+      if (B.smile > 0.45 && CAM.parts.length < 160 && Math.random() < B.smile) [234, 454].forEach((i) => CAM.parts.push({ x: P[i * 3], y: P[i * 3 + 1], vx: (i === 234 ? -1 : 1) * (0.6 + Math.random()), vy: -0.5 - Math.random(), life: 1 }));
+    }
+    const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f06430";
+    ctx.fillStyle = acc;
+    CAM.parts = CAM.parts.filter((q) => { q.x += q.vx; q.y += q.vy; q.vy += 0.04; q.life -= 0.022; if (q.life <= 0) return false; ctx.globalAlpha = q.life; ctx.fillRect(ox + Math.round(q.x / cell) * cell, oy + Math.round(q.y / cell) * cell, cell - 1, cell - 1); return true; });
+    ctx.globalAlpha = 1;
+    // 4 · small live expression meters (they tell visitors what to try)
+    if (sc) {
+      ctx.font = "500 9px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      const meter = (name, v, row) => { const yy = oy + ph - 6 - row * 13; ctx.fillStyle = "rgba(9,9,11,0.75)"; ctx.fillRect(ox + 2, yy - 11, 142, 12); ctx.fillStyle = "#a39e93"; ctx.fillText(name, ox + 6, yy); let bar = ""; for (let k = 0; k < 8; k++) bar += k < Math.round(v * 8) ? "▮" : "▯"; ctx.fillStyle = v > 0.4 ? acc : "#e8e2d5"; ctx.fillText(bar, ox + 52, yy); };
+      meter("SMILE", Math.min(1, B.smile * 1.2), 2); meter("MOUTH", Math.min(1, B.jaw * 1.5), 1); meter("BLINK", B.blink, 0);
+    }
   }
   /* ---------- Book Locator: request the prototype link by email ---------- */
   function initBookLocatorRequest() {
@@ -1276,8 +1284,7 @@
           const sx = Math.max(0, Math.min(cols - 1, x + shift)), k = y * cols + sx;
           const p = cam.p[k], m = cam.m[k];
           v = v * (0.16 + CAM.energy * 0.25);                            // a quiet field so the figure reads; expressions wake it up
-          if (p > 0.5) { v = 0.26 + (Math.random() < 0.06 ? 0.1 : 0); if (m > 0.45) v = Math.max(v, 0.4 + m * 0.2); }   // body; movement flickers
-          else if (p > 0.25) v = 0.15;                                   // soft outline
+          if (p > 0.25) v = 0;                                           // the visitor is drawn as pixels on top (camera HUD)
         }
         out += chars[Math.floor(Math.max(0, Math.min(1, v)) * (chars.length - 1))];
       } out += "\n"; }
