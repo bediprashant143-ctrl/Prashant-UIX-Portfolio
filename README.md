@@ -22,7 +22,7 @@ Missing images fall back to the Behance cover.
 Name, email, phone (`+91 8360174105`), social links, `HOME_LIMIT`, the four home-page numbers (the last one counts case studies automatically) and the Admin code.
 
 ## Pages
-`#home` · `#work` · `#case-<project>` · `#about` · `#contact` (“Let’s talk” opens it; the form opens the visitor’s email app).
+`#home` · `#work` · `#case-<project>` · `#about` · `#contact` (“Let’s talk” opens it; the form is sent from the page through FormSubmit to your inbox).
 
 ## Publish
 Push to GitHub → Settings → Pages → deploy from branch. `CNAME` keeps the custom domain.
