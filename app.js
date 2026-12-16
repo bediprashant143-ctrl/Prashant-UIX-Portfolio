@@ -676,21 +676,33 @@
     else toast("Incorrect admin code.");
   });
 
-  /* contact form → opens the visitor's email app */
+  /* contact form → sent from the page through FormSubmit (same inbox as the Book Locator requests); email app only if that fails */
   (function () {
-    const f = $("#contact-form"), note = $("#form-note");
-    const base = note.textContent;
-    f.addEventListener("submit", (e) => {
+    const f = $("#contact-form"), note = $("#form-note"), sub = f.querySelector('button[type="submit"]');
+    const to = (typeof INFO !== "undefined" && (INFO.contactFormTo || INFO.bookLocatorRequestTo)) || INFO.email;
+    const say = (html, cls) => { note.className = "form-note" + (cls ? " " + cls : ""); note.innerHTML = html; };
+    f.addEventListener("submit", async (e) => {
       e.preventDefault();
       let ok = true;
       ["name", "email", "message"].forEach((n) => { const el = f.elements[n]; const bad = !el.value.trim() || (n === "email" && !/^\S+@\S+\.\S+$/.test(el.value.trim())); el.classList.toggle("bad", bad); if (bad) ok = false; });
-      if (!ok) { note.textContent = "Please fill in your name, a valid email and a short message."; note.classList.add("err"); return; }
-      note.classList.remove("err");
-      const subject = "[Portfolio] " + f.elements.topic.value + " — " + f.elements.name.value.trim();
-      const body = f.elements.message.value.trim() + "\n\n— " + f.elements.name.value.trim() + " (" + f.elements.email.value.trim() + ")";
-      note.textContent = "Opening your email app… (if nothing opens, write to " + INFO.email + ")";
-      location.href = "mailto:" + INFO.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      setTimeout(() => (note.textContent = base), 6000);
+      if (!ok) { say("Please fill in your name, a valid email and a short message.", "err"); return; }
+      if (f.elements._honey && f.elements._honey.value) return;     // a bot filled the hidden field
+      const name = f.elements.name.value.trim(), email = f.elements.email.value.trim(), topic = f.elements.topic.value, msg = f.elements.message.value.trim();
+      const subject = "[Portfolio] " + topic + " — " + name;
+      sub.disabled = true; say("Sending your message…");
+      try {
+        const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name: name, email: email, topic: topic, message: msg, _subject: subject, _replyto: email, _template: "table", _captcha: "false" })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed");
+        f.reset();
+        say("Thanks, " + esc(name) + "! Your message was sent. I’ll reply to <b>" + esc(email) + "</b> soon.", "ok");
+      } catch (err) {
+        const body = msg + "\n\n— " + name + " (" + email + ")";
+        say('Couldn’t send that from the page. <a href="mailto:' + INFO.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) + '">Send it from your email app instead →</a>', "err");
+      } finally { sub.disabled = false; }
     });
     f.addEventListener("input", (e) => e.target.classList && e.target.classList.remove("bad"));
   })();

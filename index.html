@@ -621,8 +621,9 @@
                 <label for="contactMsg">// MESSAGE</label>
                 <textarea id="contactMsg" name="message" rows="4" placeholder="A quick overview of your team, product or timeline…" required></textarea>
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">[ OPEN IN MY EMAIL APP → ]</button>
-              <p class="form-note" id="form-note" role="status">This opens your email app with the message ready to send — nothing is stored on this site.</p>
+              <input type="text" name="_honey" class="bl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button type="submit" class="btn btn-primary" style="width:100%;">[ SEND MESSAGE → ]</button>
+              <p class="form-note" id="form-note" role="status" aria-live="polite">Your message comes straight to my inbox — nothing is stored on this site.</p>
             </form>
           </div>
         </div>

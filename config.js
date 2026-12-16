@@ -15,7 +15,7 @@ const INFO = {
   linkedin:    "https://www.linkedin.com/in/prashant-kumar-028828169/",
   instagram:   "https://www.instagram.com/shots.by.prashant",
   instaHandle: "@shots.by.prashant",
-  /* Book Locator "request access" form: requests are emailed to you through FormSubmit (formsubmit.co, free, no account).
+  /* Contact form + Book Locator "request access" form: both are emailed to you through FormSubmit (formsubmit.co, free, no account).
      The very first request sends you an activation email — click it once and every request after that arrives in your inbox.
      After activating, you can replace your address below with the random alias FormSubmit gives you, to keep it out of the code. */
   bookLocatorRequestTo: "bediprashant143@gmail.com",

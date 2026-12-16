@@ -1826,6 +1826,8 @@
     .contact-lines a:hover span:last-child { color: var(--accent); }
     .form-note { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.85rem; }
     .form-note.err { color: #ff8a65; }
+    .form-note.ok { color: var(--status-live); }
+    .form-note a { color: inherit; }
     .form-field .bad { border-color: #ff8a65 !important; }
     .form-field select { width: 100%; font: inherit; color: var(--text-primary); background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0.7rem 0.8rem; }
 
