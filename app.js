@@ -725,7 +725,7 @@
         for (let tx = Math.max(0, Math.floor(x) - 24); tx < Math.floor(x); tx += 2) { const ty = Math.round(3 + Math.sin(tx / 6) * 1.2) + 1; if (ty >= 0 && ty < H && tx < W) g[ty][tx] = "·"; }
         plane.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const gx = Math.floor(x) + c, gy = y - 2 + r; if (gx >= 0 && gx < W && gy >= 0 && gy < H && row[c] !== " ") g[gy][gx] = row[c]; } });
         el.textContent = g.map((r) => r.join("")).join("\n");
-        if (x < W + 12) requestAnimationFrame(step); else { el.classList.add("landed"); el.textContent = "\n\n\n            ✓  DELIVERED TO INBOX\n\n\n"; }
+        if (x < W + 12) requestAnimationFrame(step); else { el.classList.add("landed"); el.textContent = "You’ve made my day a little more interesting!"; }
       })(t0);
     }
     function success(name, email, topic) {
