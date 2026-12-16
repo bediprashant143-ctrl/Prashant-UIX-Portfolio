@@ -1103,9 +1103,11 @@
      The face is a 3D surface rebuilt from the 478 face landmarks and lit by a virtual light, so every pixel's brightness
      comes from its shadow (eye sockets, under the nose, lips) and never from the camera picture. The body is the
      silhouette, shaded the same way. Smiling warms the pixels, opening the mouth sprays pixels, blinking glitches. */
+  const CAM_STYLE = "mirror";   // "mirror" = the whole visitor in ASCII; "scan" = shaded face pixels (needs USE_FACE in camera-fx.js)
   const CAM = { buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, pbuf: null, off2: null };
   function drawCamHud(pre) {
     const hud = CAM.hud; if (!hud) return;
+    if (CAM_STYLE !== "scan") { if (hud.width) { hud.getContext("2d").clearRect(0, 0, hud.width, hud.height); } return; }
     const wrap = hud.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = wrap.clientWidth, H = wrap.clientHeight;
     if (hud.width !== Math.round(W * dpr) || hud.height !== Math.round(H * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); }
@@ -1221,8 +1223,8 @@
       btn.textContent = state === "on" ? "◉ CAMERA ON" : state === "wait" ? "◌ STARTING…" : "○ CAMERA MODE";
       if (state === "on") {
         tag.textContent = "// SUBJECT.TRACK_01";
-        footL.textContent = HeroCam.mode === "ai" ? "AI: ON-DEVICE FACE + BODY TRACKING" : "MODE: ON-DEVICE MOTION TRACKING";
-        footR.textContent = HeroCam.mode === "ai" ? "TRY: SMILE · BLINK · OPEN MOUTH" : "NOTHING RECORDED OR UPLOADED";
+        footL.textContent = HeroCam.mode === "ai" ? "AI: ON-DEVICE BODY TRACKING" : "MODE: ON-DEVICE MOTION TRACKING";
+        footR.textContent = "TRY: WAVE · MOVE · LEAN IN";
       } else { tag.textContent = orig.tag; footL.textContent = orig.l; footR.textContent = orig.r; }
     };
     const on = async (auto) => {
@@ -1249,7 +1251,7 @@
     if (!w || !h) return ASC;
     if (w === ASC.w && h === ASC.h && cam === ASC.cam) return ASC;
     ASC.w = w; ASC.h = h; ASC.cam = cam;
-    const fs = cam ? (w < 380 ? 7 : 8) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
+    const fs = cam ? (w < 380 ? 8 : 9) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
     pre.style.fontSize = fs + "px"; pre.style.letterSpacing = "0px"; pre.style.lineHeight = Math.round(fs * 1.1) + "px";
     const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; probe.textContent = "M".repeat(40); pre.appendChild(probe);
     const cw = probe.getBoundingClientRect().width / 40; probe.remove();
@@ -1272,10 +1274,15 @@
     if (pre && !pre.hidden) {
       const g = fitAscii(pre), cols = g.cols, rows = g.rows; let out = "";
       const cam = window.HeroCam && HeroCam.active ? (CAM.buf = HeroCam.sample(cols, rows, pre.clientWidth, pre.clientHeight, CAM.buf)) : null;
-      let cx = mx, cy = my;
+      let cx = mx, cy = my, llo = 0, lhi = 1;
+      if (cam) {   // contrast is stretched over the visitor only, so they read in any room light
+        const hist = new Uint16Array(32); let cnt = 0;
+        for (let i = 0; i < cam.p.length; i++) if (cam.p[i] > 0.3) { hist[Math.min(31, Math.floor(cam.l[i] * 32))]++; cnt++; }
+        if (cnt > 20) { let acc = 0, lo = -1, hi = 31; for (let b = 0; b < 32; b++) { acc += hist[b]; if (lo < 0 && acc > cnt * 0.04) lo = b; if (acc >= cnt * 0.97) { hi = b; break; } } llo = Math.max(0, lo) / 32; lhi = Math.max(llo + 0.08, (hi + 1) / 32); }
+      }
       if (cam) { const f = cam.map(HeroCam.face); if (f) { cx = f.x + f.w / 2; cy = f.y + f.h / 2; } }   // the ripple follows the visitor's face
       for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5;
-        const shift = cam && Math.random() < 0.02 ? Math.round((Math.random() - 0.5) * 4) : 0;   // a rare scan-line glitch, so it reads as a signal, not a video
+        const shift = cam ? Math.round(Math.sin(y * 0.32 + t * 2.4) * 1.4 + (Math.random() < 0.03 ? (Math.random() - 0.5) * 6 : 0)) : 0;   // rows slide on a wave, with the odd glitch
         for (let x = 0; x < cols; x++) {
         const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (cx - 0.5) * 0.65, dy = ny - (cy - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
         let w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
@@ -1283,8 +1290,12 @@
         if (cam) {
           const sx = Math.max(0, Math.min(cols - 1, x + shift)), k = y * cols + sx;
           const p = cam.p[k], m = cam.m[k];
-          v = v * (0.16 + CAM.energy * 0.25);                            // a quiet field so the figure reads; expressions wake it up
-          if (p > 0.25) v = 0;                                           // the visitor is drawn as pixels on top (camera HUD)
+          const l = Math.max(0, Math.min(1, (cam.l[k] - llo) / (lhi - llo)));
+          v = v * 0.24;                                                  // the wave field keeps running behind the visitor
+          if (p > 0.3) {                                                 // the visitor: their light and shade, as characters, rippled by the wave
+            v = 0.34 + Math.pow(l, 0.85) * 0.62 + 0.06 * Math.sin(x * 0.5 + y * 0.2 - t * 3);   // never darker than the field, so the whole figure reads
+            if (m > 0.5) v = Math.max(v, 0.75 + m * 0.25);               // movement flares to the densest characters
+          } else if (p > 0.15) v = Math.max(v, 0.26);                    // soft edge
         }
         out += chars[Math.floor(Math.max(0, Math.min(1, v)) * (chars.length - 1))];
       } out += "\n"; }

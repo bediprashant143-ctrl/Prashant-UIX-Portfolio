@@ -33,6 +33,7 @@
   };
 
   let CONN = null;
+  const USE_FACE = false;   // true = also load face landmarks (face-scan style); the mirror style only needs the silhouette
   const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
 
   async function loadAI() {
@@ -44,7 +45,7 @@
     };
     const seg = await make(vision.ImageSegmenter, { baseOptions: { modelAssetPath: SEG_MODEL }, runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false });
     let face = null;
-    try { face = await make(vision.FaceLandmarker, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }); } catch (e) { /* the silhouette still works */ }
+    if (USE_FACE) try { face = await make(vision.FaceLandmarker, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }); } catch (e) { /* the silhouette still works */ }
     const F = vision.FaceLandmarker, ix = (a) => (a || []).map((c) => [c.start, c.end]);
     CONN = { mesh: ix(F.FACE_LANDMARKS_TESSELATION), oval: ix(F.FACE_LANDMARKS_FACE_OVAL), lips: ix(F.FACE_LANDMARKS_LIPS),
       eyes: ix(F.FACE_LANDMARKS_LEFT_EYE).concat(ix(F.FACE_LANDMARKS_RIGHT_EYE)), brows: ix(F.FACE_LANDMARKS_LEFT_EYEBROW).concat(ix(F.FACE_LANDMARKS_RIGHT_EYEBROW)),
@@ -172,7 +173,8 @@
     const cx = Math.max(hx, Math.min(1 - hx, V.cx)), cy = Math.max(hy, Math.min(1 - hy, V.cy));
     const toX = (u) => (u - cx) * vw * sc + boxW / 2, toY = (v) => (v - cy) * vh * sc + boxH / 2;
     const n = cols * rows;
-    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n) };
+    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n), l: new Float32Array(n) };
+    lumaGrid(out.l, cols, rows, boxW, boxH, cx, cy, sc);
     for (let y = 0; y < rows; y++) {
       const fy = cy + (((y + 0.5) * boxH / rows) - boxH / 2) / (vh * sc), my = Math.min(S.mh - 1, Math.max(0, Math.floor(fy * S.mh)));
       for (let x = 0; x < cols; x++) {
@@ -185,6 +187,19 @@
     S.toX = toX; S.toY = toY; S.zs = vw * sc;                       // remembered for the face scan, drawn every animation frame
     out.map = (b) => b && { x: toX(b.x) / boxW, y: toY(b.y) / boxH, w: (b.w * vw * sc) / boxW, h: (b.h * vh * sc) / boxH };
     return out;
+  }
+
+  /* Light and shade of the camera view, squeezed down to one value per character (about 60 x 50 for the whole box).
+     At that size a person reads as shape, light and movement only; the tiny copy is overwritten every frame. */
+  function lumaGrid(L, cols, rows, boxW, boxH, cx, cy, sc) {
+    const v = S.video, vw = v.videoWidth, vh = v.videoHeight;
+    if (!S.lcv) { S.lcv = document.createElement("canvas"); S.lctx = S.lcv.getContext("2d", { willReadFrequently: true }); }
+    if (S.lcv.width !== cols || S.lcv.height !== rows) { S.lcv.width = cols; S.lcv.height = rows; }
+    const sw = boxW / sc, sh = boxH / sc, sx = cx * vw - sw / 2, sy = cy * vh - sh / 2, c = S.lctx;
+    c.save(); c.setTransform(-1, 0, 0, 1, cols, 0); c.filter = "blur(0.6px)"; c.drawImage(v, vw - sx - sw, sy, sw, sh, 0, 0, cols, rows); c.restore();
+    const px = c.getImageData(0, 0, cols, rows).data, n = cols * rows; let lo = 1, hi = 0;
+    for (let i = 0; i < n; i++) { const y = (px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11) / 255; L[i] = y; if (y < lo) lo = y; if (y > hi) hi = y; }
+    const r = Math.max(0.15, hi - lo); for (let i = 0; i < n; i++) L[i] = (L[i] - lo) / r;   // auto-contrast so dim rooms still read
   }
 
   /* The face scan in box pixels: points [x, y, depth] + the mesh connections + expression scores */
