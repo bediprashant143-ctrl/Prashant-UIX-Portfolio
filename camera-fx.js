@@ -9,10 +9,10 @@
 
    AI: Google MediaPipe (Apache-2.0), loaded from a CDN only after the
    visitor turns camera mode on. Selfie segmentation gives the
-   silhouette. Face landmarks (468 points) give the face STRUCTURE:
-   the face is redrawn from those points only (outline, brows, eyes,
-   nose, lips), never from camera pixels, so it moves and blinks like
-   the visitor but carries no identity. If MediaPipe can't load, a
+   silhouette. Face landmarks (478 points + expressions) drive a 3D
+   point-cloud "scan" of the face, drawn from those points only, never
+   from camera pixels: it turns, blinks, smiles and talks with the
+   visitor but carries no identity. If MediaPipe can't load, a
    simple motion-only mode is used instead.
    ============================================================ */
 (function () {
@@ -20,14 +20,6 @@
   const MP_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VER;
   const SEG_MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
   const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task";
-  /* MediaPipe face-mesh point indices */
-  const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
-  const EYE_L = [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466];
-  const EYE_R = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
-  const BROW_L = [300, 293, 334, 296, 336], BROW_R = [70, 63, 105, 66, 107];
-  const LIPS_O = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185];
-  const LIPS_I = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191];
-  const NOSE = [168, 6, 197, 195, 5, 4], NOSTRILS = [98, 2, 327];
   const PREF_KEY = "pb_hero_cam";
 
   const S = {
@@ -40,6 +32,7 @@
     lastTs: -1, raf: 0, scratch: null, sctx: null
   };
 
+  let CONN = null;
   const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext !== false);
 
   async function loadAI() {
@@ -51,7 +44,11 @@
     };
     const seg = await make(vision.ImageSegmenter, { baseOptions: { modelAssetPath: SEG_MODEL }, runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false });
     let face = null;
-    try { face = await make(vision.FaceLandmarker, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", numFaces: 1, minFaceDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }); } catch (e) { /* the silhouette still works */ }
+    try { face = await make(vision.FaceLandmarker, { baseOptions: { modelAssetPath: FACE_MODEL }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }); } catch (e) { /* the silhouette still works */ }
+    const F = vision.FaceLandmarker, ix = (a) => (a || []).map((c) => [c.start, c.end]);
+    CONN = { mesh: ix(F.FACE_LANDMARKS_TESSELATION), oval: ix(F.FACE_LANDMARKS_FACE_OVAL), lips: ix(F.FACE_LANDMARKS_LIPS),
+      eyes: ix(F.FACE_LANDMARKS_LEFT_EYE).concat(ix(F.FACE_LANDMARKS_RIGHT_EYE)), brows: ix(F.FACE_LANDMARKS_LEFT_EYEBROW).concat(ix(F.FACE_LANDMARKS_RIGHT_EYEBROW)),
+      iris: ix(F.FACE_LANDMARKS_LEFT_IRIS).concat(ix(F.FACE_LANDMARKS_RIGHT_IRIS)) };
     return { seg, face };
   }
 
@@ -114,14 +111,19 @@
       if (S.face) {
         const r = S.face.detectForVideo(v, now), pts = r && r.faceLandmarks && r.faceLandmarks[0];
         if (pts && pts.length >= 468) {
-          const n = pts.length; if (!S.lm || S.lm.length !== n * 2) { S.lm = new Float32Array(n * 2); for (let i = 0; i < n; i++) { S.lm[i * 2] = 1 - pts[i].x; S.lm[i * 2 + 1] = pts[i].y; } }
+          const n = pts.length; if (!S.lm || S.lm.length !== n * 2) { S.lm = new Float32Array(n * 2); S.lz = new Float32Array(n); for (let i = 0; i < n; i++) { S.lm[i * 2] = 1 - pts[i].x; S.lm[i * 2 + 1] = pts[i].y; } }
+          for (let i = 0; i < n; i++) S.lz[i] += ((pts[i].z || 0) - S.lz[i]) * 0.6;
+          const bs = r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
+          if (bs) { const g = {}; bs.forEach((c) => (g[c.categoryName] = c.score)); const B = S.blend || (S.blend = { jaw: 0, smile: 0, blink: 0, brow: 0 }), k = 0.5;
+            B.jaw += ((g.jawOpen || 0) - B.jaw) * k; B.smile += (((g.mouthSmileLeft || 0) + (g.mouthSmileRight || 0)) / 2 - B.smile) * k;
+            B.blink += (((g.eyeBlinkLeft || 0) + (g.eyeBlinkRight || 0)) / 2 - B.blink) * 0.8; B.brow += ((g.browInnerUp || 0) - B.brow) * k; }
           let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
           for (let i = 0; i < n; i++) {   // light smoothing removes jitter but keeps blinks and the mouth responsive
             const k = i * 2; S.lm[k] += (1 - pts[i].x - S.lm[k]) * 0.6; S.lm[k + 1] += (pts[i].y - S.lm[k + 1]) * 0.6;
             if (S.lm[k] < x0) x0 = S.lm[k]; if (S.lm[k] > x1) x1 = S.lm[k]; if (S.lm[k + 1] < y0) y0 = S.lm[k + 1]; if (S.lm[k + 1] > y1) y1 = S.lm[k + 1];
           }
           S.faceBox = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; S.faceScore = 1; S.lost = 0;
-        } else if (++S.lost > 4) { S.faceBox = null; S.faceScore = 0; S.lm = null; }
+        } else if (++S.lost > 4) { S.faceBox = null; S.faceScore = 0; S.lm = null; S.blend = null; }
       }
     } catch (e) { /* skip this frame */ }
   }
@@ -164,7 +166,7 @@
     const cx = Math.max(hx, Math.min(1 - hx, V.cx)), cy = Math.max(hy, Math.min(1 - hy, V.cy));
     const toX = (u) => (u - cx) * vw * sc + boxW / 2, toY = (v) => (v - cy) * vh * sc + boxH / 2;
     const n = cols * rows;
-    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n), f: new Float32Array(n) };
+    if (!out || out.p.length !== n) out = { p: new Float32Array(n), m: new Float32Array(n) };
     for (let y = 0; y < rows; y++) {
       const fy = cy + (((y + 0.5) * boxH / rows) - boxH / 2) / (vh * sc), my = Math.min(S.mh - 1, Math.max(0, Math.floor(fy * S.mh)));
       for (let x = 0; x < cols; x++) {
@@ -174,58 +176,17 @@
         out.m[i] = S.mode === "ai" ? S.motion[k] : S.mask[k];
       }
     }
-    out.hasFace = drawFace(out.f, cols, rows, boxW, boxH, toX, toY);
+    S.toX = toX; S.toY = toY; S.zs = vw * sc;                       // remembered for the face scan, drawn every animation frame
     out.map = (b) => b && { x: toX(b.x) / boxW, y: toY(b.y) / boxH, w: (b.w * vw * sc) / boxW, h: (b.h * vh * sc) / boxH };
     return out;
   }
 
-  /* Rasterise the face from its landmark points onto a tiny canvas the size of the text grid (one pixel per character).
-     Only geometry is drawn: a shaded face shape, dark eye sockets with a bright iris, brows, nose bridge and lips. */
-  function drawFace(f, cols, rows, boxW, boxH, toX, toY) {
-    f.fill(-1);
-    const L = S.lm; if (!L) return false;
-    if (!S.fcv) { S.fcv = document.createElement("canvas"); S.fctx = S.fcv.getContext("2d", { willReadFrequently: true }); }
-    const cv = S.fcv, c = S.fctx;
-    if (cv.width !== cols || cv.height !== rows) { cv.width = cols; cv.height = rows; }
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cols, rows);
-    c.setTransform(cols / boxW, 0, 0, rows / boxH, 0, 0);          // draw in box pixels, land on character cells
-    const P = (i) => [toX(L[i * 2]), toY(L[i * 2 + 1])];
-    const path = (idx, close) => { c.beginPath(); idx.forEach((i, j) => { const q = P(i); j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); if (close) c.closePath(); };
-    const cellW = boxW / cols, cellH = boxH / rows, lw = Math.max(cellW, cellH) * 0.9;
-    const g = (v, a) => "rgba(" + v + "," + v + "," + v + "," + (a == null ? 1 : a) + ")";
-    // face shape, lit from the front: brighter around the nose, darker towards the jaw and temples
-    const tip = P(4), top = P(10), chin = P(152), rad = Math.hypot(chin[0] - top[0], chin[1] - top[1]) * 0.62;
-    const grad = c.createRadialGradient(tip[0], tip[1] - rad * 0.15, rad * 0.1, tip[0], tip[1], rad);
-    grad.addColorStop(0, g(205)); grad.addColorStop(0.6, g(165)); grad.addColorStop(1, g(120));
-    path(OVAL, true); c.fillStyle = grad; c.fill();
-    // features are drawn as SHADOWS (dark) on the lit face: soft blurred shade first, then the hard core
-    const shade = (draw, blur, v, a) => { c.save(); c.filter = "blur(" + blur + "px)"; c.fillStyle = c.strokeStyle = g(v, a); draw(); c.restore(); };
-    const eyes = () => { path(EYE_L, true); c.fill(); c.stroke(); path(EYE_R, true); c.fill(); c.stroke(); };
-    c.lineCap = "round"; c.lineJoin = "round";
-    c.lineWidth = lw * 2.2; shade(eyes, lw * 0.9, 40, 0.75);                     // eye sockets
-    c.lineWidth = lw * 1.2; shade(() => { path(BROW_L); c.stroke(); path(BROW_R); c.stroke(); }, lw * 0.4, 30, 0.9);
-    c.lineWidth = lw * 1.8; shade(() => { path(NOSE); c.stroke(); }, lw * 0.5, 25, 0.9);   // shade down the nose
-    c.lineWidth = lw * 1.3; shade(() => { path(NOSTRILS); c.stroke(); }, lw * 0.3, 15, 0.95);
-    c.lineWidth = lw * 1.4; shade(() => { path(LIPS_O, true); c.fill(); c.stroke(); }, lw * 0.4, 15, 1);
-    c.fillStyle = g(0); c.lineWidth = lw * 0.6; c.strokeStyle = g(0); eyes();          // hard core of the eyes
-    path(LIPS_I, true); c.fill();
-    // bright, heavy outline so the face shape reads clearly
-    c.filter = "none"; c.lineWidth = lw * 1.5; c.strokeStyle = g(255); path(OVAL, true); c.stroke();
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    const px = c.getImageData(0, 0, cols, rows).data;
-    // distortion: rows of the face slide sideways on a moving wave, with the odd glitch band, like a bad signal
-    const t = performance.now() / 1000, band = (Math.floor(t * 3) * 7919) % rows, bandOn = Math.sin(t * 1.7) > 0.55;
-    for (let y = 0; y < rows; y++) {
-      let sh = Math.sin(y * 0.55 + t * 4.2) * 1.6 + Math.sin(y * 0.17 - t * 1.3) * 1.2;
-      if (bandOn && Math.abs(y - band) < 2) sh += 4 * Math.sign(Math.sin(t * 9));
-      const si = Math.round(sh);
-      for (let x = 0; x < cols; x++) {
-        const sx = x - si; if (sx < 0 || sx >= cols) continue;
-        const j = (y * cols + sx) * 4, a = px[j + 3];
-        if (a > 40) f[y * cols + x] = (px[j] / 255) * (a / 255) + (1 - a / 255) * 0.3;
-      }
-    }
-    return true;
+  /* The face scan in box pixels: points [x, y, depth] + the mesh connections + expression scores */
+  function scene() {
+    if (!S.active || !S.lm || !S.toX || !CONN) return null;
+    const n = S.lm.length / 2, pts = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pts[i * 3] = S.toX(S.lm[i * 2]); pts[i * 3 + 1] = S.toY(S.lm[i * 2 + 1]); pts[i * 3 + 2] = -S.lz[i] * S.zs; }
+    return { pts, n, conn: CONN, blend: S.blend || { jaw: 0, smile: 0, blink: 0, brow: 0 } };
   }
 
   /* Returning visitors who turned camera mode on and already granted the camera get it back automatically */
@@ -236,7 +197,7 @@
   }
 
   window.HeroCam = {
-    supported, start, stop, sample, shouldAutoStart,
+    supported, start, stop, sample, scene, shouldAutoStart,
     get active() { return S.active; }, get starting() { return S.starting; }, get mode() { return S.mode; },
     get face() { return S.faceBox; }, get faceScore() { return S.faceScore; }
   };
