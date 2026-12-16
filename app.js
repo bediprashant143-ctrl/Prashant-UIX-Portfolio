@@ -92,7 +92,7 @@
     const category = d.category || guessCategory(title);
     const platform = d.platform || guessPlatform(title);
     const ov = Array.isArray(d.overview) ? d.overview : [];
-    const summary = d.summary || ov[0] || (category + " project — full case study on Behance.");
+    const summary = d.summary || ov[0] || (category + " project. Full case study on Behance.");
     return {
       slug, id: p.id || 0, title, category, platform,
       behance: p.url || INFO.behance,
@@ -238,7 +238,7 @@
     document.body.classList.add("admin-mode");
     found.clear(); // admin always looks for the real files (so a freshly dropped image shows at once)
     try { localStorage.setItem("pb_admin", "1"); } catch (e) { /* ignore */ }
-    if (!silent) toast("Admin Mode on — “choose image” buttons are visible.");
+    if (!silent) toast("Admin Mode on. “Choose image” buttons are visible.");
     renderSnapshots();
   }
   function exitAdmin() {
@@ -354,10 +354,10 @@
     if (!c) return false;
     $("#detailTagsRow").innerHTML = tagsHtml(c, true);
     $("#detailTitle").textContent = c.title;
-    $("#detailDesc").textContent = c.subtitle ? c.subtitle + " — " + c.summary : c.summary;
+    $("#detailDesc").textContent = c.subtitle ? c.subtitle + ". " + c.summary : c.summary;
     $("#detailRole").textContent = c.role;
     $("#detailDomain").textContent = c.domain;
-    $("#detailPlatform").textContent = c.platform || "—";
+    $("#detailPlatform").textContent = c.platform || "-";
     $("#detailProblemText").textContent = c.problem;
     $("#detailSolutionText").textContent = c.solution;
 
@@ -385,7 +385,7 @@
     else heroImg.removeAttribute("src");
 
     const fh = feat.map((x) => x.u
-      ? '<div class="media-upload-wrap"><img src="' + esc(x.u) + '" alt="' + esc(c.title) + " — project image " + x.n + '" loading="lazy">' + (adm ? pickBtn(x.s, "+ REPLACE IMAGE 0" + x.n) : "") + "</div>"
+      ? '<div class="media-upload-wrap"><img src="' + esc(x.u) + '" alt="' + esc(c.title) + ", project image " + x.n + '" loading="lazy">' + (adm ? pickBtn(x.s, "+ REPLACE IMAGE 0" + x.n) : "") + "</div>"
       : adm ? '<div class="media-upload-wrap no-img" data-ph="' + esc(c.title) + ' · visual 0' + x.n + '" role="img" aria-label="Project image ' + x.n + '">' + pickBtn(x.s, "+ ADD IMAGE 0" + x.n) + "</div>" : "").join("");
     $("#detailFeaturePlates").innerHTML = fh;
     $("#detailFeatureSection").style.display = fh ? "" : "none";
@@ -416,7 +416,7 @@
     pb.style.opacity = newer ? "" : ".35"; nb.style.opacity = older ? "" : ".35";
     pb.onclick = newer ? () => open(newer.slug) : null;
     nb.onclick = older ? () => open(older.slug) : null;
-    document.title = c.title + " — Prashant Bedi";
+    document.title = c.title + " | Prashant Bedi";
     return true;
   }
 
@@ -493,7 +493,7 @@
      4 · ROUTING
      ============================================================ */
   const PAGES = ["overview", "work", "case-detail", "about", "contact"];
-  const TITLES = { overview: "Prashant Bedi — Senior Product & UI/UX Designer", work: "Work — Prashant Bedi", about: "About — Prashant Bedi", contact: "Contact — Prashant Bedi" };
+  const TITLES = { overview: "Prashant Bedi | Senior Product & UI/UX Designer", work: "Work | Prashant Bedi", about: "About | Prashant Bedi", contact: "Contact | Prashant Bedi" };
   const ANCHORS = ["book-locator", "expertise", "snapshots", "work-home"];
 
   function show(page) {
@@ -636,7 +636,7 @@
       else if (a === "text-reset") textScale(0, true);
       else if (a === "contrast") setContrast(!document.body.classList.contains("high-contrast"));
       else if (a === "a11y-reset") resetA11y();
-      else if (a === "owner") { if (isAdmin()) toast("Edit mode is already on — use the “+” buttons on any picture."); else openModal("adminUnlockModal"); }
+      else if (a === "owner") { if (isAdmin()) toast("Edit mode is already on. Use the “+” buttons on any picture."); else openModal("adminUnlockModal"); }
       return;
     }
     if (t.closest("#a11yPanelTriggerBtn")) {
@@ -688,7 +688,7 @@
       if (!ok) { say("Please fill in your name, a valid email and a short message.", "err"); return; }
       if (f.elements._honey && f.elements._honey.value) return;     // a bot filled the hidden field
       const name = f.elements.name.value.trim(), email = f.elements.email.value.trim(), topic = f.elements.topic.value, msg = f.elements.message.value.trim();
-      const subject = "[Portfolio] " + topic + " — " + name;
+      const subject = "[Portfolio] " + topic + ": " + name;
       sub.disabled = true; say("Sending your message…");
       try {
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
@@ -700,7 +700,7 @@
         f.reset();
         say("Thanks, " + esc(name) + "! Your message was sent. I’ll reply to <b>" + esc(email) + "</b> soon.", "ok");
       } catch (err) {
-        const body = msg + "\n\n— " + name + " (" + email + ")";
+        const body = msg + "\n\nFrom " + name + " (" + email + ")";
         say('Couldn’t send that from the page. <a href="mailto:' + INFO.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body) + '">Send it from your email app instead →</a>', "err");
       } finally { sub.disabled = false; }
     });
@@ -1110,14 +1110,14 @@
     if (!cam) return;
     const f = cam.map(window.HeroCam.face); if (!f) return;
     const ox = pre.offsetLeft, oy = pre.offsetTop, pw = pre.clientWidth, ph = pre.clientHeight;
-    const pad = 0.18, x = ox + (f.x - f.w * pad) * pw, y = oy + (f.y - f.h * pad * 1.4) * ph, w = f.w * (1 + pad * 2) * pw, h = f.h * (1 + pad * 2.4) * ph, c = Math.min(w, h) * 0.22;
+    const pad = 0.1, x = ox + (f.x - f.w * pad) * pw, y = oy + (f.y - f.h * pad) * ph, w = f.w * (1 + pad * 2) * pw, h = f.h * (1 + pad * 2) * ph, c = Math.min(w, h) * 0.18;
     const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f06430";
     ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.beginPath();
     [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([px, py, sx, sy]) => { ctx.moveTo(px, py + c * sy); ctx.lineTo(px, py); ctx.lineTo(px + c * sx, py); });
     ctx.stroke();
     ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h / 2 - 6); ctx.lineTo(x + w / 2, y + h / 2 + 6); ctx.moveTo(x + w / 2 - 6, y + h / 2); ctx.lineTo(x + w / 2 + 6, y + h / 2); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.font = "600 10px 'JetBrains Mono', monospace"; ctx.textBaseline = "bottom";
-    const label = "SUBJECT_01 · " + Math.round((window.HeroCam.faceScore || 0) * 100) + "%", lw = ctx.measureText(label).width + 10;
+    const label = "SUBJECT_01 · LOCKED", lw = ctx.measureText(label).width + 10;
     const ly = Math.max(13, y - 3);
     ctx.fillStyle = acc; ctx.fillRect(x, ly - 13, lw, 13); ctx.fillStyle = "#0c0c0d"; ctx.fillText(label, x + 5, ly - 1);
   }
@@ -1143,7 +1143,7 @@
       try {
         const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
           method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ email: email, request: "Book Locator prototype access", page: location.href, _subject: "Book Locator — prototype access request from " + email, _template: "table", _captcha: "false", _replyto: email })
+          body: JSON.stringify({ email: email, request: "Book Locator prototype access", page: location.href, _subject: "Book Locator prototype access request from " + email, _template: "table", _captcha: "false", _replyto: email })
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed");
@@ -1175,8 +1175,8 @@
     const on = async (auto) => {
       if (!comfort.motion) { if (!auto) toast("Turn Motion on in Accessibility to use camera mode"); return; }
       ui("wait");
-      try { await HeroCam.start(); ui("on"); if (!auto) toast(HeroCam.mode === "ai" ? "Camera mode on — tracked on your device, nothing is uploaded" : "Camera mode on (motion only) — nothing is uploaded"); }
-      catch (e) { HeroCam.stop(false); ui("off"); if (!auto) toast(e && e.name === "NotAllowedError" ? "Camera permission was blocked — showing the standard field" : "No camera available — showing the standard field"); }
+      try { await HeroCam.start(); ui("on"); if (!auto) toast(HeroCam.mode === "ai" ? "Camera mode on. Tracked on your device, nothing is uploaded" : "Camera mode on (motion only). Nothing is uploaded"); }
+      catch (e) { HeroCam.stop(false); ui("off"); if (!auto) toast(e && e.name === "NotAllowedError" ? "Camera permission was blocked, showing the standard field" : "No camera available, showing the standard field"); }
     };
     CAM.off = () => { HeroCam.stop(); ui("off"); drawCamHud(pre, null); };
     /* the camera only runs while the home page is showing; it comes back on its own when the visitor returns */
@@ -1192,11 +1192,11 @@
   /* ASCII hero: the character grid is computed from the box, so the wave always fills it with the same margin on every side */
   const ASC = { w: 0, h: 0, cols: 48, rows: 24, cw: 0 };
   function fitAscii(pre) {
-    const w = pre.clientWidth, h = pre.clientHeight;
+    const w = pre.clientWidth, h = pre.clientHeight, cam = !!(window.HeroCam && HeroCam.active);
     if (!w || !h) return ASC;
-    if (w === ASC.w && h === ASC.h) return ASC;
-    ASC.w = w; ASC.h = h;
-    const fs = w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
+    if (w === ASC.w && h === ASC.h && cam === ASC.cam) return ASC;
+    ASC.w = w; ASC.h = h; ASC.cam = cam;
+    const fs = cam ? (w < 380 ? 6 : 7) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
     pre.style.fontSize = fs + "px"; pre.style.letterSpacing = "0px"; pre.style.lineHeight = Math.round(fs * 1.1) + "px";
     const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; probe.textContent = "M".repeat(40); pre.appendChild(probe);
     const cw = probe.getBoundingClientRect().width / 40; probe.remove();
@@ -1221,7 +1221,7 @@
       let cx = mx, cy = my;
       if (cam) { const f = cam.map(HeroCam.face); if (f) { cx = f.x + f.w / 2; cy = f.y + f.h / 2; } }   // the ripple follows the visitor's face
       for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5;
-        const shift = cam ? Math.round(Math.sin(y * 0.9 + t * 3.1) * 1.2 + (Math.random() < 0.05 ? (Math.random() - 0.5) * 6 : 0)) : 0;   // glitchy row offsets distort the silhouette
+        const shift = cam && Math.random() < 0.02 ? Math.round((Math.random() - 0.5) * 4) : 0;   // a rare scan-line glitch, so it reads as a signal, not a video
         for (let x = 0; x < cols; x++) {
         const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (cx - 0.5) * 0.65, dy = ny - (cy - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
         let w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
@@ -1229,10 +1229,11 @@
         if (cam) {
           const sx = Math.max(0, Math.min(cols - 1, x + shift)), k = y * cols + sx;
           const p = cam.p[k], m = cam.m[k];
-          v = v * 0.3;                                                   // dim the field so the figure reads
-          if (p > 0.5) v = 0.5 + 0.28 * (0.5 + 0.5 * Math.sin(x * 0.7 - y * 0.45 + t * 2.6)) + (Math.random() < 0.06 ? -0.35 : 0);
-          else if (p > 0.25) v = Math.max(v, 0.38);                      // soft outline
-          if (m > 0.18) v = Math.max(v, 0.72 + m * 0.28);               // movement flares to the densest characters
+          const fc = cam.f[k];
+          v = v * 0.14;                                                  // a quiet field so the figure reads
+          if (fc >= 0) v = fc;                                           // the face, redrawn from landmarks only
+          else if (p > 0.5) { v = 0.26 + (Math.random() < 0.06 ? 0.1 : 0); if (m > 0.45) v = Math.max(v, 0.4 + m * 0.2); }   // body; movement flickers
+          else if (p > 0.25) v = 0.15;                                   // soft outline
         }
         out += chars[Math.floor(Math.max(0, Math.min(1, v)) * (chars.length - 1))];
       } out += "\n"; }

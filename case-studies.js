@@ -83,7 +83,7 @@ window.CASE_DETAILS = {
       "AI",
       "Web + Mobile"
     ],
-    "subtitle": "MindFlow AI — intelligence-based mental wellness",
+    "subtitle": "MindFlow AI: intelligence-based mental wellness",
     "summary": "An intelligence-based behavioural healthcare application that supports mental health practitioners and patients alike.",
     "role": "Lead UIX Designer",
     "platform": "Web + Mobile",
@@ -123,13 +123,13 @@ window.CASE_DETAILS = {
     "role": "Senior UIX Designer",
     "platform": "Web + Mobile",
     "overview": [
-      "Healthcare users are diverse — doctors, patients, caregivers and pharmacists all use the same system with vastly different needs.",
+      "Healthcare users are diverse: doctors, patients, caregivers and pharmacists all use the same system with vastly different needs.",
       "The design brings appointment booking, remote patient monitoring, e-pharmacy and medication management together without making any one role feel like an afterthought."
     ],
     "problem": "Healthcare users are diverse: doctors, patients, caregivers and pharmacists all use the same system with very different needs. Patients were also expected to type in readings that their watches and phones already record, which leads to gaps and drop-off.",
     "solution": "The platform is organised around three modules (Appointments, RPM and e-Pharmacy), each with role-specific entry points. For patients, the app connects directly to Apple Health, Fitbit, Samsung Health and Garmin, so vitals and activity sync quietly in the background. The home screen shows steps, calories burned and progress against a daily target, with encouragement instead of warnings, and messages and the care team are always one tap away.",
     "overview": [
-      "Healthcare users are diverse — doctors, patients, caregivers and pharmacists all use the same system with vastly different needs.",
+      "Healthcare users are diverse: doctors, patients, caregivers and pharmacists all use the same system with vastly different needs.",
       "The design brings appointment booking, remote patient monitoring, e-pharmacy and medication management together without making any one role feel like an afterthought."
     ],
     "metrics": [
@@ -156,8 +156,8 @@ window.CASE_DETAILS = {
       "Web Platform",
       "SaaS"
     ],
-    "subtitle": "Unitech — multi-campus admin dashboard",
-    "summary": "A web platform for managing multiple universities — student records, faculty management, admission workflows and institutional analytics.",
+    "subtitle": "Unitech: multi-campus admin dashboard",
+    "summary": "A web platform for managing multiple universities: student records, faculty management, admission workflows and institutional analytics.",
     "role": "UIX Designer",
     "platform": "Web",
     "overview": [
@@ -269,7 +269,7 @@ window.CASE_DETAILS = {
     "problem": "People managing regular medication, especially older users, juggle pill schedules, pharmacy visits and doctor appointments across different apps and paper notes. Doctors, in turn, need a simple way to manage slots, prescriptions and reminders for their patients.",
     "solution": "The patient home puts the day first: a 'Your plan for today' card with progress, a shortcut to find nearby pharmacies on a map, upcoming appointments and the reminders list, all reachable from a simple bottom navigation and search bar. On the doctor side, a mapped flow covers appointment slots (add, remove, approve or decline), reminder management, the patient list with prescriptions, history, analytics and notes, plus notifications and profile.",
     "overview": [
-      "Accessibility was paramount — large touch targets, clear typography and voice-friendly reminder flows for elderly users."
+      "Accessibility was paramount: large touch targets, clear typography and voice-friendly reminder flows for elderly users."
     ],
     "metrics": [
       { "value": "3-IN-1", "label": "REMINDERS · PHARMACY · APPOINTMENTS" },
