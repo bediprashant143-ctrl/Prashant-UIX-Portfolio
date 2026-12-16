@@ -1844,14 +1844,6 @@
     .bl-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
     .bl-request.sent .form-field { display: none; }
 
-    /* Hero camera mode */
-    .hero-cam-controls { display: inline-flex; align-items: center; gap: 0.5rem; }
-    .hero-cam-btn { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--text-secondary); background: transparent; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 0.24rem 0.55rem; cursor: pointer; }
-    .hero-cam-btn:hover, .hero-cam-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
-    .hero-cam-btn.on { color: #0c0c0d; background: var(--accent); border: 1px solid var(--accent); }
-    .ascii-canvas-wrap { position: relative; }
-    .hero-cam-hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-
     /* Book Locator on-page illustration (shown until you add assets/images/book-locator/cover.*) */
     .bl-mock { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; padding: 0.9rem; background: radial-gradient(120% 120% at 80% 0%, rgba(240,100,48,0.14), transparent 60%), #0e0e11; }
     .bl-mock .ph { background: #16161b; border: 1px solid var(--border-hairline); border-radius: 14px; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; overflow: hidden; }

@@ -524,6 +524,8 @@
     if (keepScroll === true) return;
     if (lastKey === h) return;
     lastKey = h;
+    // analytics: the site is one page with #sections, so each view is sent to Google Tag Manager as a virtual page view
+    (window.dataLayer = window.dataLayer || []).push({ event: "virtual_page_view", page_path: "/" + (h === "home" ? "" : h), page_title: document.title, page_location: location.href });
     if (anchor) { const t = document.getElementById(anchor); if (t) t.scrollIntoView({ behavior: comfort.motion ? "smooth" : "auto", block: "start" }); }
     else window.scrollTo({ top: 0, behavior: "auto" });
     updateScrollEffects();
@@ -554,7 +556,6 @@
     const sw = $("#" + ids[0]);
     sw.classList.toggle("on", comfort[key]); sw.setAttribute("aria-checked", String(comfort[key]));
     $("#" + ids[1]).textContent = comfort[key] ? "On" : "Off";
-    if (key === "motion" && !comfort.motion && window.HeroCam && HeroCam.active && CAM.off) CAM.off();
     if (key === "motion") { document.body.classList.toggle("reduced-motion", !comfort.motion); drawPortrait(performance.now(), !comfort.motion); }
     if (key === "nav") document.body.classList.toggle("hide-live-status", !comfort.nav);
     if (key === "pointer") document.body.classList.toggle("large-pointer-active", comfort.pointer);
@@ -676,10 +677,29 @@
     else toast("Incorrect admin code.");
   });
 
+  /* Both forms are emailed to Prashant from the page.
+     With INFO.web3formsKey set → Web3Forms (api.web3forms.com). Otherwise → FormSubmit (needs its one-time activation email clicked). */
+  async function sendForm(d) {
+    const key = typeof INFO !== "undefined" && INFO.web3formsKey;
+    let r, j;
+    if (key) {
+      r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(Object.assign({ access_key: key, from_name: "graffictions.com", replyto: d.email, botcheck: "" }, d))
+      });
+    } else {
+      const to = (INFO.bookLocatorRequestTo || INFO.email);
+      const body = Object.assign({ _subject: d.subject, _replyto: d.email, _template: "table", _captcha: "false" }, d); delete body.subject;
+      r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+    }
+    j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) === "false") { console.warn("[form] not sent:", r.status, j && (j.message || (j.body && j.body.message))); throw new Error("not sent"); }
+    return j;
+  }
+
   /* contact form → sent from the page through FormSubmit (same inbox as the Book Locator requests); email app only if that fails */
   (function () {
     const f = $("#contact-form"), note = $("#form-note"), sub = f.querySelector('button[type="submit"]');
-    const to = (typeof INFO !== "undefined" && (INFO.contactFormTo || INFO.bookLocatorRequestTo)) || INFO.email;
     const say = (html, cls) => { note.className = "form-note" + (cls ? " " + cls : ""); note.innerHTML = html; };
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -691,12 +711,7 @@
       const subject = "[Portfolio] " + topic + ": " + name;
       sub.disabled = true; say("Sending your message…");
       try {
-        const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
-          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ name: name, email: email, topic: topic, message: msg, _subject: subject, _replyto: email, _template: "table", _captcha: "false" })
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed");
+        await sendForm({ subject: subject, name: name, email: email, topic: topic, message: msg });
         f.reset();
         say("Thanks, " + esc(name) + "! Your message was sent. I’ll reply to <b>" + esc(email) + "</b> soon.", "ok");
       } catch (err) {
@@ -1099,88 +1114,10 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ---------- Camera mode: the visitor as shaded pixels ----------
-     The face is a 3D surface rebuilt from the 478 face landmarks and lit by a virtual light, so every pixel's brightness
-     comes from its shadow (eye sockets, under the nose, lips) and never from the camera picture. The body is the
-     silhouette, shaded the same way. Smiling warms the pixels, opening the mouth sprays pixels, blinking glitches. */
-  const CAM_STYLE = "mirror";   // "mirror" = the whole visitor in ASCII; "scan" = shaded face pixels (needs USE_FACE in camera-fx.js)
-  const CAM = { flo: 0, fhi: 1, buf: null, hud: null, parts: [], energy: 0, glitch: 0, lastBlink: 0, pbuf: null, off2: null };
-  function drawCamHud(pre) {
-    const hud = CAM.hud; if (!hud) return;
-    if (CAM_STYLE !== "scan") { if (hud.width) { hud.getContext("2d").clearRect(0, 0, hud.width, hud.height); } return; }
-    const wrap = hud.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = wrap.clientWidth, H = wrap.clientHeight;
-    if (hud.width !== Math.round(W * dpr) || hud.height !== Math.round(H * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); }
-    const ctx = hud.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    if (!(window.HeroCam && HeroCam.active)) { CAM.energy = 0; CAM.parts.length = 0; return; }
-    const pw = pre.clientWidth, ph = pre.clientHeight, cell = pw < 380 ? 4 : 5, cols = Math.floor(pw / cell), rows = Math.floor(ph / cell);
-    const body = (CAM.pbuf = HeroCam.sample(cols, rows, pw, ph, CAM.pbuf)); if (!body) return;
-    const sc = HeroCam.scene(), now = performance.now() / 1000, B = sc ? sc.blend : { jaw: 0, smile: 0, blink: 0 };
-    CAM.energy += (Math.min(1, B.smile * 1.1) - CAM.energy) * 0.1;
-    if (B.blink > 0.55 && now - CAM.lastBlink > 0.4) { CAM.glitch = 1; CAM.lastBlink = now; }
-    CAM.glitch *= 0.88;
-    // 1 · light the face mesh on a tiny canvas, one pixel per cell
-    let face = null;
-    if (sc && sc.conn.tri && sc.conn.tri.length) {
-      const o = CAM.off2 || (CAM.off2 = document.createElement("canvas")), oc = o.getContext("2d", { willReadFrequently: true });
-      if (o.width !== cols || o.height !== rows) { o.width = cols; o.height = rows; }
-      oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, cols, rows); oc.setTransform(1 / cell, 0, 0, 1 / cell, 0, 0);
-      const P = sc.pts, T = sc.conn.tri, Lx = -0.35, Ly = -0.45, Lz = 0.82;     // light from the upper left, in front
-      const order = [];                                                       // paint far triangles first
-      for (let t = 0; t < T.length; t += 3) order.push([P[T[t] * 3 + 2] + P[T[t + 1] * 3 + 2] + P[T[t + 2] * 3 + 2], t]);
-      order.sort((a, b) => a[0] - b[0]);
-      for (const [, t] of order) {
-        const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3;
-        const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
-        nx /= nl; ny /= nl; nz /= nl; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-        const lit = Math.max(0, nx * Lx + ny * Ly + nz * Lz), v = Math.round(255 * Math.min(1, 0.06 + Math.pow(lit, 1.6) * 0.98));
-        oc.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; oc.beginPath(); oc.moveTo(P[a], P[a + 1]); oc.lineTo(P[b], P[b + 1]); oc.lineTo(P[c], P[c + 1]); oc.closePath(); oc.fill(); oc.strokeStyle = oc.fillStyle; oc.lineWidth = 0.6 * cell; oc.stroke();
-      }
-      const dark = (idx, rr) => { oc.fillStyle = "rgba(0,0,0,0.75)"; idx.forEach((i) => { oc.beginPath(); oc.arc(P[i * 3], P[i * 3 + 1], rr, 0, Math.PI * 2); oc.fill(); }); };
-      if (sc.n >= 478) { const eh = Math.abs(P[145 * 3 + 1] - P[159 * 3 + 1]); dark([468, 473], Math.max(cell * 0.6, eh * 0.55)); }   // pupils sit in shadow
-      face = oc.getImageData(0, 0, cols, rows).data;
-    }
-    // 2 · draw every cell as a square pixel whose brightness is its shade
-    const warm = CAM.energy, ox = pre.offsetLeft, oy = pre.offsetTop;
-    const r0 = 232, g0 = 226, b0 = 213, r1 = 240, g1 = 100, b1 = 48;                 // off-white → accent when smiling
-    const glitchRow = CAM.glitch > 0.05 ? Math.floor((now * 37) % rows) : -99;
-    for (let y = 0; y < rows; y++) {
-      const shift = Math.abs(y - glitchRow) < 3 ? Math.round((Math.random() - 0.5) * 8 * CAM.glitch) : 0;
-      for (let x = 0; x < cols; x++) {
-        const i = y * cols + x, sx = x - shift; if (sx < 0 || sx >= cols) continue;
-        const si = y * cols + sx; let v = 0;
-        const fa = face ? face[si * 4 + 3] : 0;
-        if (fa > 60) v = (face[si * 4] / 255) * (fa / 255);
-        else { const p = body.p[si]; if (p > 0.3) v = 0.07 + 0.16 * p * (1 - Math.abs(y / rows - 0.6) * 0.6) + (body.m[si] > 0.45 ? 0.15 * body.m[si] : 0); }
-        if (v < 0.04) continue;
-        const k = Math.min(1, warm * v * 1.4);
-        ctx.fillStyle = "rgb(" + Math.round((r0 + (r1 - r0) * k) * v) + "," + Math.round((g0 + (g1 - g0) * k) * v) + "," + Math.round((b0 + (b1 - b0) * k) * v) + ")";
-        ctx.fillRect(ox + x * cell, oy + y * cell, cell - 1, cell - 1);
-      }
-    }
-    // 3 · open mouth → pixels spray out; smile → pixels float up off the cheeks
-    if (sc) {
-      const P = sc.pts, mouth = [(P[13 * 3] + P[14 * 3]) / 2, (P[13 * 3 + 1] + P[14 * 3 + 1]) / 2];
-      if (B.jaw > 0.3 && CAM.parts.length < 160) for (let k = 0; k < 1 + B.jaw * 4; k++) { const an = Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = 1 + Math.random() * 3 * B.jaw; CAM.parts.push({ x: mouth[0], y: mouth[1], vx: Math.cos(an) * sp * (Math.random() < 0.5 ? -1 : 1), vy: Math.sin(an) * sp * 0.6, life: 1 }); }
-      if (B.smile > 0.45 && CAM.parts.length < 160 && Math.random() < B.smile) [234, 454].forEach((i) => CAM.parts.push({ x: P[i * 3], y: P[i * 3 + 1], vx: (i === 234 ? -1 : 1) * (0.6 + Math.random()), vy: -0.5 - Math.random(), life: 1 }));
-    }
-    const acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#f06430";
-    ctx.fillStyle = acc;
-    CAM.parts = CAM.parts.filter((q) => { q.x += q.vx; q.y += q.vy; q.vy += 0.04; q.life -= 0.022; if (q.life <= 0) return false; ctx.globalAlpha = q.life; ctx.fillRect(ox + Math.round(q.x / cell) * cell, oy + Math.round(q.y / cell) * cell, cell - 1, cell - 1); return true; });
-    ctx.globalAlpha = 1;
-    // 4 · small live expression meters (they tell visitors what to try)
-    if (sc) {
-      ctx.font = "500 9px 'JetBrains Mono', monospace"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-      const meter = (name, v, row) => { const yy = oy + ph - 6 - row * 13; ctx.fillStyle = "rgba(9,9,11,0.75)"; ctx.fillRect(ox + 2, yy - 11, 142, 12); ctx.fillStyle = "#a39e93"; ctx.fillText(name, ox + 6, yy); let bar = ""; for (let k = 0; k < 8; k++) bar += k < Math.round(v * 8) ? "▮" : "▯"; ctx.fillStyle = v > 0.4 ? acc : "#e8e2d5"; ctx.fillText(bar, ox + 52, yy); };
-      meter("SMILE", Math.min(1, B.smile * 1.2), 2); meter("MOUTH", Math.min(1, B.jaw * 1.5), 1); meter("BLINK", B.blink, 0);
-    }
-  }
   /* ---------- Book Locator: request the prototype link by email ---------- */
   function initBookLocatorRequest() {
     const btn = $("#blRequestBtn"), form = $("#blRequestForm"), input = $("#blRequestEmail"), note = $("#blRequestNote");
     if (!btn || !form) return;
-    const to = (typeof INFO !== "undefined" && INFO.bookLocatorRequestTo) || "bediprashant143@gmail.com";
     const owner = (typeof INFO !== "undefined" && INFO.email) || "bediprashant143@gmail.com";
     btn.addEventListener("click", () => {
       const open = form.hidden; form.hidden = !open; btn.setAttribute("aria-expanded", String(open));
@@ -1196,12 +1133,7 @@
       sub.disabled = true; say("Sending your request…");
       const mailto = "mailto:" + owner + "?subject=" + encodeURIComponent("Book Locator prototype access") + "&body=" + encodeURIComponent("Hi Prashant, please send the Book Locator prototype link to " + email + ".");
       try {
-        const r = await fetch("https://formsubmit.co/ajax/" + encodeURI(to), {
-          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ email: email, request: "Book Locator prototype access", page: location.href, _subject: "Book Locator prototype access request from " + email, _template: "table", _captcha: "false", _replyto: email })
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || String(j.success) === "false") throw new Error(j.message || "failed");
+        await sendForm({ subject: "Book Locator prototype access request from " + email, email: email, request: "Book Locator prototype access", page: location.href });
         form.classList.add("sent");
         say("Thanks! Your request is in. I’ll send the prototype link to <b>" + esc(email) + "</b> soon.", "ok");
       } catch (err) {
@@ -1210,48 +1142,14 @@
     });
   }
 
-  function initCamMode() {
-    const btn = $("#heroCamBtn"), wrap = $("#asciiViewportBox"), pre = $("#asciiRenderPre");
-    if (!btn || !wrap || !pre || !window.HeroCam) return;
-    if (!HeroCam.supported || pre.hidden) { btn.hidden = true; return; }
-    btn.hidden = false;
-    const hud = document.createElement("canvas"); hud.className = "hero-cam-hud"; hud.setAttribute("aria-hidden", "true"); wrap.appendChild(hud); CAM.hud = hud;
-    const footL = $("#heroFootL"), footR = $("#heroFootR"), tag = $("#heroTag");
-    const orig = { l: footL.textContent, r: footR.textContent, tag: tag.textContent };
-    const ui = (state) => {
-      btn.classList.toggle("on", state === "on"); btn.setAttribute("aria-pressed", state === "on" ? "true" : "false");
-      btn.textContent = state === "on" ? "◉ CAMERA ON" : state === "wait" ? "◌ STARTING…" : "○ CAMERA MODE";
-      if (state === "on") {
-        tag.textContent = "// SUBJECT.TRACK_01";
-        footL.textContent = HeroCam.mode === "ai" ? "AI: ON-DEVICE BODY TRACKING" : "MODE: ON-DEVICE MOTION TRACKING";
-        footR.textContent = "TRY: WAVE · MOVE · LEAN IN";
-      } else { tag.textContent = orig.tag; footL.textContent = orig.l; footR.textContent = orig.r; }
-    };
-    const on = async (auto) => {
-      if (!comfort.motion) { if (!auto) toast("Turn Motion on in Accessibility to use camera mode"); return; }
-      ui("wait");
-      try { await HeroCam.start(); ui("on"); if (!auto) toast(HeroCam.mode === "ai" ? "Camera mode on. Tracked on your device, nothing is uploaded" : "Camera mode on (motion only). Nothing is uploaded"); }
-      catch (e) { HeroCam.stop(false); ui("off"); if (!auto) toast(e && e.name === "NotAllowedError" ? "Camera permission was blocked, showing the standard field" : "No camera available, showing the standard field"); }
-    };
-    CAM.off = () => { HeroCam.stop(); ui("off"); drawCamHud(pre); };
-    /* the camera only runs while the home page is showing; it comes back on its own when the visitor returns */
-    window.addEventListener("hashchange", () => setTimeout(() => {
-      const home = document.body.classList.contains("on-overview");
-      if (!home && HeroCam.active) { HeroCam.stop(false); CAM.resume = true; ui("off"); }
-      else if (home && CAM.resume) { CAM.resume = false; on(true); }
-    }, 350));
-    btn.addEventListener("click", () => { if (HeroCam.active) { HeroCam.stop(); ui("off"); drawCamHud(pre); } else if (!HeroCam.starting) on(false); });
-    HeroCam.shouldAutoStart().then((yes) => { if (yes) on(true); });
-  }
-
   /* ASCII hero: the character grid is computed from the box, so the wave always fills it with the same margin on every side */
   const ASC = { w: 0, h: 0, cols: 48, rows: 24, cw: 0 };
   function fitAscii(pre) {
-    const w = pre.clientWidth, h = pre.clientHeight, cam = !!(window.HeroCam && HeroCam.active);
+    const w = pre.clientWidth, h = pre.clientHeight;
     if (!w || !h) return ASC;
-    if (w === ASC.w && h === ASC.h && cam === ASC.cam) return ASC;
-    ASC.w = w; ASC.h = h; ASC.cam = cam;
-    const fs = cam ? (w < 380 ? 7 : 8) : w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
+    if (w === ASC.w && h === ASC.h) return ASC;
+    ASC.w = w; ASC.h = h;
+    const fs = w < 300 ? 8 : w < 380 ? 9 : w < 520 ? 10 : 11;
     pre.style.fontSize = fs + "px"; pre.style.letterSpacing = "0px"; pre.style.lineHeight = Math.round(fs * 1.1) + "px";
     const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre"; probe.textContent = "M".repeat(40); pre.appendChild(probe);
     const cw = probe.getBoundingClientRect().width / 40; probe.remove();
@@ -1265,7 +1163,6 @@
     requestAnimationFrame(frame);
     if (!comfort.motion || document.hidden) return;
     if (AP.ready && document.body.classList.contains("on-overview")) drawPortrait(now);   // full frame-rate for the pixels
-    if (CAM.hud && document.body.classList.contains("on-overview")) { const pre0 = $("#asciiRenderPre"); if (pre0 && !pre0.hidden) drawCamHud(pre0); }
     if (now - lastFrame < 42) return;
     lastFrame = now; t += 0.06;
     if (!document.body.classList.contains("on-overview")) return;
@@ -1273,41 +1170,10 @@
     const chars = ".:-=+*#%@";
     if (pre && !pre.hidden) {
       const g = fitAscii(pre), cols = g.cols, rows = g.rows; let out = "";
-      const cam = window.HeroCam && HeroCam.active ? (CAM.buf = HeroCam.sample(cols, rows, pre.clientWidth, pre.clientHeight, CAM.buf)) : null;
-      let cx = mx, cy = my, llo = 0, lhi = 1;
-      if (cam) {   // contrast is stretched over the visitor only, so they read in any room light
-        const hist = new Uint16Array(32); let cnt = 0;
-        for (let i = 0; i < cam.p.length; i++) if (cam.p[i] > 0.3) { hist[Math.min(31, Math.floor(cam.l[i] * 32))]++; cnt++; }
-        if (cnt > 20) { let acc = 0, lo = -1, hi = 31; for (let b = 0; b < 32; b++) { acc += hist[b]; if (lo < 0 && acc > cnt * 0.04) lo = b; if (acc >= cnt * 0.97) { hi = b; break; } } llo = Math.max(0, lo) / 32; lhi = Math.max(llo + 0.08, (hi + 1) / 32); }
-        if (cam.hasFace) {   // the face gets its own contrast so its light and shade show more detail
-          let fl = 1, fh = 0; for (let i = 0; i < cam.z.length; i++) if (cam.z[i] > 0.5) { const l = cam.l[i]; if (l < fl) fl = l; if (l > fh) fh = l; }
-          CAM.flo = fl; CAM.fhi = Math.max(fl + 0.1, fh);
-        }
-      }
-      if (cam) { const f = cam.map(HeroCam.face); if (f) { cx = f.x + f.w / 2; cy = f.y + f.h / 2; } }   // the ripple follows the visitor's face
-      for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5;
-        const shift = cam ? Math.round(Math.sin(y * 0.32 + t * 2.4) * 1.4 + (Math.random() < 0.03 ? (Math.random() - 0.5) * 6 : 0)) : 0;   // rows slide on a wave, with the odd glitch
-        for (let x = 0; x < cols; x++) {
-        const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (cx - 0.5) * 0.65, dy = ny - (cy - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
-        let w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
-        let v = Math.max(0, Math.min(1, (w + 1.65) / 3.3));
-        if (cam) {
-          const sx = Math.max(0, Math.min(cols - 1, x + shift)), k = y * cols + sx;
-          const p = cam.p[k], m = cam.m[k];
-          const l = Math.max(0, Math.min(1, (cam.l[k] - llo) / (lhi - llo)));
-          v = v * 0.24;                                                  // the wave field keeps running behind the visitor
-          if (p > 0.3) {                                                 // the visitor: their light and shade, as characters, rippled by the wave
-            v = 0.34 + Math.pow(l, 0.85) * 0.62 + 0.06 * Math.sin(x * 0.5 + y * 0.2 - t * 3);   // never darker than the field, so the whole figure reads
-            const fz = cam.z[k];
-            if (fz > 0) {                                                // face: local contrast + shadows at eyes, brows, nose and lips
-              const fl = Math.max(0, Math.min(1, (cam.l[k] - CAM.flo) / (CAM.fhi - CAM.flo)));
-              const fv = (0.42 + fl * 0.55) * (1 - cam.s[k] * 0.72);
-              v = v + (fv - v) * fz;
-            }
-            if (m > 0.5) v = Math.max(v, 0.75 + m * 0.25);               // movement flares to the densest characters
-          } else if (p > 0.15) v = Math.max(v, 0.26);                    // soft edge
-        }
-        out += chars[Math.floor(Math.max(0, Math.min(1, v)) * (chars.length - 1))];
+      for (let y = 0; y < rows; y++) { const ny = y / rows - 0.5; for (let x = 0; x < cols; x++) {
+        const nx = (x / cols - 0.5) * (cols / rows) * 0.5 , dx = (x / cols - 0.5) - (mx - 0.5) * 0.65, dy = ny - (my - 0.5) * 0.65, d = Math.sqrt(dx * dx + dy * dy);
+        const w = Math.sin((x / cols - 0.5) * 9 + t) * Math.cos(ny * 8 - t * 0.8) + Math.sin(d * 16 - t * 2.2) * 0.65;
+        out += chars[Math.floor(Math.max(0, Math.min(1, (w + 1.65) / 3.3)) * (chars.length - 1))];
       } out += "\n"; }
       pre.textContent = out;
     }
@@ -1386,7 +1252,6 @@
     hydrateStatic();
     initFx();
     initPortrait();
-    initCamMode();
     initBookLocatorRequest();
     clocks(); setInterval(clocks, 1000);
     window.addEventListener("hashchange", () => route());

@@ -15,9 +15,10 @@ const INFO = {
   linkedin:    "https://www.linkedin.com/in/prashant-kumar-028828169/",
   instagram:   "https://www.instagram.com/shots.by.prashant",
   instaHandle: "@shots.by.prashant",
-  /* Contact form + Book Locator "request access" form: both are emailed to you through FormSubmit (formsubmit.co, free, no account).
-     The very first request sends you an activation email — click it once and every request after that arrives in your inbox.
-     After activating, you can replace your address below with the random alias FormSubmit gives you, to keep it out of the code. */
+  /* Contact form + Book Locator "request access" form are emailed to you from the page.
+     Paste your Web3Forms access key here (free: web3forms.com → enter your email → the key arrives by email).
+     Left empty, the forms fall back to FormSubmit, which only delivers after you click its one-time activation email. */
+  web3formsKey: "",
   bookLocatorRequestTo: "bediprashant143@gmail.com",
   defaultRole: "UIX Designer"
 };
