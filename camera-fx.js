@@ -196,24 +196,35 @@
     // face shape, lit from the front: brighter around the nose, darker towards the jaw and temples
     const tip = P(4), top = P(10), chin = P(152), rad = Math.hypot(chin[0] - top[0], chin[1] - top[1]) * 0.62;
     const grad = c.createRadialGradient(tip[0], tip[1] - rad * 0.15, rad * 0.1, tip[0], tip[1], rad);
-    grad.addColorStop(0, g(150)); grad.addColorStop(0.65, g(118)); grad.addColorStop(1, g(80));
+    grad.addColorStop(0, g(205)); grad.addColorStop(0.6, g(165)); grad.addColorStop(1, g(120));
     path(OVAL, true); c.fillStyle = grad; c.fill();
-    c.lineWidth = lw * 0.8; c.strokeStyle = g(205); c.stroke();               // crisp outline
-    // eye sockets + iris (iris points 468 / 473 come with the landmarker)
-    c.fillStyle = g(0); path(EYE_L, true); c.fill(); path(EYE_R, true); c.fill();
-    c.lineWidth = lw * 0.55; c.strokeStyle = g(60); path(EYE_L, true); c.stroke(); path(EYE_R, true); c.stroke();
-    if (L.length >= 478 * 2) { c.fillStyle = g(255); [468, 473].forEach((i) => { const q = P(i); c.beginPath(); c.ellipse(q[0], q[1], cellW * 0.7, cellH * 0.55, 0, 0, Math.PI * 2); c.fill(); }); }
-    // brows
-    c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = lw * 1.1; c.strokeStyle = g(250); path(BROW_L); c.stroke(); path(BROW_R); c.stroke();
-    // nose bridge and nostrils
-    c.lineWidth = lw * 0.7; c.strokeStyle = g(222); path(NOSE); c.stroke();
-    c.lineWidth = lw * 0.6; c.strokeStyle = g(200); path(NOSTRILS); c.stroke();
-    // lips with the mouth opening
-    c.fillStyle = g(232); path(LIPS_O, true); c.fill();
-    c.fillStyle = g(0); path(LIPS_I, true); c.fill();
+    // features are drawn as SHADOWS (dark) on the lit face: soft blurred shade first, then the hard core
+    const shade = (draw, blur, v, a) => { c.save(); c.filter = "blur(" + blur + "px)"; c.fillStyle = c.strokeStyle = g(v, a); draw(); c.restore(); };
+    const eyes = () => { path(EYE_L, true); c.fill(); c.stroke(); path(EYE_R, true); c.fill(); c.stroke(); };
+    c.lineCap = "round"; c.lineJoin = "round";
+    c.lineWidth = lw * 2.2; shade(eyes, lw * 0.9, 40, 0.75);                     // eye sockets
+    c.lineWidth = lw * 1.2; shade(() => { path(BROW_L); c.stroke(); path(BROW_R); c.stroke(); }, lw * 0.4, 30, 0.9);
+    c.lineWidth = lw * 1.8; shade(() => { path(NOSE); c.stroke(); }, lw * 0.5, 25, 0.9);   // shade down the nose
+    c.lineWidth = lw * 1.3; shade(() => { path(NOSTRILS); c.stroke(); }, lw * 0.3, 15, 0.95);
+    c.lineWidth = lw * 1.4; shade(() => { path(LIPS_O, true); c.fill(); c.stroke(); }, lw * 0.4, 15, 1);
+    c.fillStyle = g(0); c.lineWidth = lw * 0.6; c.strokeStyle = g(0); eyes();          // hard core of the eyes
+    path(LIPS_I, true); c.fill();
+    // bright, heavy outline so the face shape reads clearly
+    c.filter = "none"; c.lineWidth = lw * 1.5; c.strokeStyle = g(255); path(OVAL, true); c.stroke();
     c.setTransform(1, 0, 0, 1, 0, 0);
     const px = c.getImageData(0, 0, cols, rows).data;
-    for (let i = 0, n = cols * rows; i < n; i++) { const a = px[i * 4 + 3]; if (a > 40) f[i] = (px[i * 4] / 255) * (a / 255) + (1 - a / 255) * 0.3; }
+    // distortion: rows of the face slide sideways on a moving wave, with the odd glitch band, like a bad signal
+    const t = performance.now() / 1000, band = (Math.floor(t * 3) * 7919) % rows, bandOn = Math.sin(t * 1.7) > 0.55;
+    for (let y = 0; y < rows; y++) {
+      let sh = Math.sin(y * 0.55 + t * 4.2) * 1.6 + Math.sin(y * 0.17 - t * 1.3) * 1.2;
+      if (bandOn && Math.abs(y - band) < 2) sh += 4 * Math.sign(Math.sin(t * 9));
+      const si = Math.round(sh);
+      for (let x = 0; x < cols; x++) {
+        const sx = x - si; if (sx < 0 || sx >= cols) continue;
+        const j = (y * cols + sx) * 4, a = px[j + 3];
+        if (a > 40) f[y * cols + x] = (px[j] / 255) * (a / 255) + (1 - a / 255) * 0.3;
+      }
+    }
     return true;
   }
 
