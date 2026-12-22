@@ -10,7 +10,7 @@ const INFO = {
   email:       "bediprashant143@gmail.com",
   phone:       "+91 8360174105",
   phoneLink:   "+918360174105",
-  location:    "Chandigarh, India",
+  location:    "Gurgaon, India",
   behance:     "https://www.behance.net/grafiction",
   linkedin:    "https://www.linkedin.com/in/prashant-kumar-028828169/",
   instagram:   "https://www.instagram.com/shots.by.prashant",

@@ -1277,7 +1277,7 @@
   function clocks() {
     try {
       const s = new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-      $("#heroLiveClock").textContent = "// LOCAL TIME " + s + " IST · CHANDIGARH, IN";
+      $("#heroLiveClock").textContent = "// LOCAL TIME " + s + " IST · GURGAON, IN";
       $("#footerLiveClock").textContent = "// LOCAL TIME " + s + " IST (GMT+5:30)";
     } catch (e) { /* ignore */ }
   }
