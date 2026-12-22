@@ -36,8 +36,7 @@ const HOME_LIMIT = 4;
 
 /* Home page numbers. target:"cases" is counted automatically from Behance. */
 const STATS = [
-  { target: 7,       suffix: "+", label: "// YEARS IN PRODUCT DESIGN" },
-  { target: 50,      suffix: "+", label: "// PRODUCTS SHIPPED" },
+  { target: 8,       suffix: "+", label: "// YEARS IN PRODUCT DESIGN" },
   { target: 8,       suffix: "",  label: "// DESIGNERS LED" },
   { target: "cases", suffix: "",  label: "// CASE STUDIES PUBLISHED" }
 ];

@@ -1077,13 +1077,13 @@
 
     .metrics-ledger {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       border-top: 1px solid var(--border-hairline);
       border-left: 1px solid var(--border-hairline);
     }
 
     @media (max-width: 780px) {
-      .metrics-ledger { grid-template-columns: repeat(2, 1fr); }
+      .metrics-ledger { grid-template-columns: 1fr; }
     }
 
     .metric-cell {
