@@ -1,4 +1,4 @@
-# Prashant Bedi — UI/UX portfolio
+# Prashant Kumar — UI/UX portfolio
 
 Static site (HTML + CSS + JS, no build step) for GitHub Pages — **www.graffictions.com**.
 Design: dark editorial theme (orange accent, Cormorant Garamond / Inter / JetBrains Mono / Plus Jakarta Sans — all bundled in `assets/fonts`).

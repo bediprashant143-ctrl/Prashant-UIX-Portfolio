@@ -1,5 +1,5 @@
 /* ============================================================
-   APP.JS — Prashant Bedi portfolio
+   APP.JS — Prashant Kumar portfolio
    • Case studies = BEHANCE_FEED (auto) + CASE_DETAILS (optional extras)
    • Images = fixed paths under assets/images/…  (see assets/images/README.md)
    • Admin Mode = private helper to preview / download images under the
@@ -416,7 +416,7 @@
     pb.style.opacity = newer ? "" : ".35"; nb.style.opacity = older ? "" : ".35";
     pb.onclick = newer ? () => open(newer.slug) : null;
     nb.onclick = older ? () => open(older.slug) : null;
-    document.title = c.title + " | Prashant Bedi";
+    document.title = c.title + " | Prashant Kumar";
     return true;
   }
 
@@ -493,7 +493,7 @@
      4 · ROUTING
      ============================================================ */
   const PAGES = ["overview", "work", "case-detail", "about", "contact"];
-  const TITLES = { overview: "Prashant Bedi | Senior Product & UI/UX Designer", work: "Work | Prashant Bedi", about: "About | Prashant Bedi", contact: "Contact | Prashant Bedi" };
+  const TITLES = { overview: "Prashant Kumar | Senior Product & UI/UX Designer", work: "Work | Prashant Kumar", about: "About | Prashant Kumar", contact: "Contact | Prashant Kumar" };
   const ANCHORS = ["book-locator", "expertise", "snapshots", "work-home"];
 
   function show(page) {

@@ -5,7 +5,7 @@
    ============================================================ */
 
 const INFO = {
-  name:        "Prashant Bedi",
+  name:        "Prashant Kumar",
   title:       "Senior Product & UI/UX Designer",
   email:       "bediprashant143@gmail.com",
   phone:       "+91 8360174105",
