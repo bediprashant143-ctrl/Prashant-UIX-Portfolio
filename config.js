@@ -38,7 +38,7 @@ const HOME_LIMIT = 4;
 const STATS = [
   { target: 8,       suffix: "+", label: "// YEARS IN PRODUCT DESIGN" },
   { target: 8,       suffix: "",  label: "// DESIGNERS LED" },
-  { target: 50,      suffix: "+", label: "// SUCCESSFUL APPLICATIONS DELIVERED" }
+  { target: 100,     suffix: "+", label: "// SUCCESSFUL PRODUCTS DELIVERED" }
 ];
 
 /* Admin Mode = a private helper for placing images (Ctrl+Shift+A, ?admin=<code>,
